@@ -5,6 +5,7 @@ import { FakeStorage } from '../src/testing/fakes'
 import { renderApp } from '../src/testing/renderApp'
 
 const home: Destination = {
+  id: 'd1',
   name: 'Home',
   icon: 'home',
   address: '12 Rue de Rivoli, Paris, Île-de-France, France',
@@ -12,6 +13,7 @@ const home: Destination = {
   lng: 2.3522,
 }
 const work: Destination = {
+  id: 'd2',
   name: 'Work',
   icon: 'work',
   address: '1 Place Bellecour, Lyon, France',

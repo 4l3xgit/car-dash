@@ -150,6 +150,34 @@ describe('playlists in settings: limit, rename, reorder, delete', () => {
     expect(services.storage.document().playlists).toEqual([{ name: 'New name', id: ID }])
   })
 
+  it('does not save an empty name: it keeps the old one, says so, and puts it back when the driver leaves the field', async () => {
+    const storage = new FakeStorage().seed({ playlists: [{ name: 'Old', id: ID }] })
+    const { user, services } = renderApp({ storage })
+    await openPlaylistSettings(user)
+
+    const box = screen.getByRole('textbox', { name: 'Name of playlist 1' })
+    await user.clear(box)
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/name/i)
+    expect(services.storage.document().playlists).toEqual([{ name: 'Old', id: ID }])
+
+    await user.tab()
+    expect(screen.getByRole('textbox', { name: 'Name of playlist 1' })).toHaveValue('Old')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('does not save a name of only spaces', async () => {
+    const storage = new FakeStorage().seed({ playlists: [{ name: 'Old', id: ID }] })
+    const { user, services } = renderApp({ storage })
+    await openPlaylistSettings(user)
+
+    const box = screen.getByRole('textbox', { name: 'Name of playlist 1' })
+    await user.clear(box)
+    await user.type(box, '   ')
+
+    expect(services.storage.document().playlists).toEqual([{ name: 'Old', id: ID }])
+  })
+
   it('moves a playlist up and down', async () => {
     const storage = new FakeStorage().seed({ playlists: seeded(3) })
     const { user, services } = renderApp({ storage })

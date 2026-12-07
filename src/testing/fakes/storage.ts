@@ -17,9 +17,13 @@ export class FakeStorage implements Storage {
 
   // ---- driver helpers
 
-  /** Pre-load storage as if a previous session had saved this. Unspecified fields take defaults. */
+  /**
+   * Pre-load storage as if a previous session had saved this. Unspecified fields take defaults,
+   * except `locationAsked`, which is true (a seeded session is not a first launch, so the app
+   * watches location at once). A bare `new FakeStorage()` is a true first launch.
+   */
   seed(doc: Partial<SavedDocument> = {}): this {
-    this.raw = JSON.stringify({ ...defaultDocument(), ...doc })
+    this.raw = JSON.stringify({ ...defaultDocument(), locationAsked: true, ...doc })
     return this
   }
 

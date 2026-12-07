@@ -10,6 +10,9 @@ export function ThemeEffect() {
   const look = useLook()
   useEffect(() => {
     document.documentElement.dataset.theme = look
+    return () => {
+      delete document.documentElement.dataset.theme
+    }
   }, [look])
   return null
 }

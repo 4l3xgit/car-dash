@@ -1,6 +1,6 @@
 import { useServices } from '../ServicesContext'
 import { PlaceIcon } from '../PlaceIcon'
-import { WAZE_URL, shortAddress, wazeUrlFor } from '../destinations'
+import { WAZE_URL, placeLabel, shortAddress, wazeUrlFor } from '../destinations'
 import { useSettings } from '../settings/SettingsProvider'
 import { useSavedDocument } from '../storage/useSavedDocument'
 
@@ -33,16 +33,16 @@ export function NavigatePage() {
         </div>
       ) : (
         <div className="place-grid">
-          {places.map((place, i) => (
+          {places.map((place) => (
             <button
-              key={i}
+              key={place.id}
               type="button"
               className="place-button"
               onClick={() => opener.open(wazeUrlFor(place))}
             >
               <PlaceIcon name={place.icon} />
               <span className="place-text">
-                <span className="place-name">{place.name || shortAddress(place.address)}</span>
+                <span className="place-name">{placeLabel(place)}</span>
                 <span className="lbl place-address">{shortAddress(place.address)}</span>
               </span>
             </button>

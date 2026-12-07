@@ -21,6 +21,17 @@ export const PLACE_ICONS: { name: IconName; label: string }[] = [
   { name: 'pin', label: 'Pin' },
 ]
 
+/** What a place is called on screen: its name, or the short address if it has none. */
+export function placeLabel(place: Pick<Destination, 'name' | 'address'>): string {
+  return place.name || shortAddress(place.address)
+}
+
+/** An id no other saved place has: places are tracked by id, so renames and reordering keep each one's identity. */
+export function nextDestinationId(places: Pick<Destination, 'id'>[]): string {
+  const highest = places.reduce((most, p) => Math.max(most, Number(p.id.slice(1)) || 0), 0)
+  return `d${highest + 1}`
+}
+
 /** Geocoder labels are long ("12 Rue de Rivoli, Paris, Île-de-France, France"); keep the first two parts. */
 export function shortAddress(address: string): string {
   return address
@@ -29,13 +40,4 @@ export function shortAddress(address: string): string {
     .filter(Boolean)
     .slice(0, 2)
     .join(', ')
-}
-
-/** A copy of `list` with the item at `from` moved to `to` (unchanged if out of range). */
-export function moveItem<T>(list: T[], from: number, to: number): T[] {
-  if (from < 0 || from >= list.length || to < 0 || to >= list.length) return list
-  const next = [...list]
-  const [item] = next.splice(from, 1)
-  next.splice(to, 0, item!)
-  return next
 }

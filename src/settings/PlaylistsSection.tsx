@@ -1,8 +1,10 @@
 import { type FormEvent, useState } from 'react'
+import { appendUnlessFull, moveItem } from '../lists'
 import { MAX_PLAYLISTS, parsePlaylistLink } from '../playlists'
 import { PlaylistCover } from '../PlaylistCover'
 import type { SavedPlaylist } from '../storage/document'
 import { useSavedDocument } from '../storage/useSavedDocument'
+import { NameField } from './NameField'
 
 export function PlaylistsSection() {
   const { document, update } = useSavedDocument()
@@ -19,9 +21,7 @@ export function PlaylistsSection() {
     if (!name.trim()) return setError('Give the playlist a name.')
     if (playlists.some((p) => p.id === parsed.id)) return setError('That playlist is already saved.')
     const added: SavedPlaylist = { name: name.trim(), id: parsed.id }
-    update((current) =>
-      current.playlists.length >= MAX_PLAYLISTS ? {} : { playlists: [...current.playlists, added] },
-    )
+    update((current) => ({ playlists: appendUnlessFull(current.playlists, added, MAX_PLAYLISTS) }))
     setLink('')
     setName('')
     setError(null)
@@ -32,14 +32,8 @@ export function PlaylistsSection() {
 
   const move = (id: string, by: -1 | 1) =>
     update((current) => {
-      const list = [...current.playlists]
-      const from = list.findIndex((p) => p.id === id)
-      const to = from + by
-      if (from < 0 || to < 0 || to >= list.length) return {}
-      const [moved] = list.splice(from, 1)
-      if (!moved) return {}
-      list.splice(to, 0, moved)
-      return { playlists: list }
+      const from = current.playlists.findIndex((p) => p.id === id)
+      return { playlists: moveItem(current.playlists, from, from + by) }
     })
 
   const remove = (id: string) =>
@@ -86,12 +80,7 @@ export function PlaylistsSection() {
           {playlists.map((p, i) => (
             <li key={p.id} className="playlist-row">
               <PlaylistCover id={p.id} />
-              <input
-                type="text"
-                aria-label={`Name of playlist ${i + 1}`}
-                value={p.name}
-                onChange={(e) => rename(p.id, e.target.value)}
-              />
+              <NameField label={`Name of playlist ${i + 1}`} value={p.name} onRename={(name) => rename(p.id, name)} />
               <button
                 type="button"
                 aria-label={`Move ${p.name} up`}
