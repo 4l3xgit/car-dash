@@ -1,0 +1,1057 @@
+/*
+  VOICE   everyday tool, used at a glance while driving
+  COLOUR  true black ground, graphite tiles, white ink, one blue accent;
+          Waze cyan and Spotify green only on their own buttons
+  TYPE    Barlow Semi Condensed for figures, Barlow for labels
+  LAYOUT  landscape phone ~844x390: one screen, no scroll; portrait stacks;
+          tablet: the same layout scaled up (rem sizes, root font-size follows the screen)
+*/
+:root {
+  color-scheme: dark;
+  /*
+    Everything is sized in rem, so the whole layout scales with the screen:
+    16px on a phone (844x390 either way up), about 24px on a 1280x800 tablet.
+    Following the long side as well as the short one keeps a tablet's wider
+    columns from being squeezed. The floor keeps touch targets (3.5rem) at 56px or more.
+  */
+  font-size: clamp(16px, min(1.9vmax, 4.1vmin), 40px);
+  --bg: #000;
+  --tile: #141618;
+  --tile2: #1d2024;
+  --line: #2a2e33;
+  --ink: #f3f5f7;
+  --mute: #8d949c;
+  --acc: #4c9bff;
+  --waze: #33ccff;
+  --spot: #1ed760;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 1rem/1.3 Barlow, system-ui, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+
+#root {
+  position: fixed;
+  inset: 0;
+}
+
+.num {
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.lbl {
+  color: var(--mute);
+  font-size: 1.125rem;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: var(--tile2);
+  border: 0;
+  border-radius: 1.125rem;
+  min-height: 3.5rem;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+.tile {
+  background: var(--tile);
+  border-radius: 1.375rem;
+  padding: 0.875rem 1rem;
+}
+
+/* ---- pager */
+
+.pager {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pages {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth; /* off under reduced motion, see the end of this file */
+}
+
+.pages::-webkit-scrollbar {
+  display: none;
+}
+
+.page {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding: max(0.625rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) 0
+    max(0.75rem, env(safe-area-inset-left));
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Visually small dot, touch target at least 56px tall. */
+.dot-button {
+  width: 3.5rem;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.dot-button[aria-selected='true'] .dot {
+  background: var(--ink);
+}
+
+/* ---- pages */
+
+.dashboard {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-content: start;
+}
+
+.clock-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.clock {
+  font-size: clamp(4rem, 18vmin, 7.5rem);
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* Centre: gauge, with the Waze/Spotify row to go below. Right: weather on top, player below. */
+.centre-column,
+.right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.centre-column {
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- weather tile */
+
+.weather-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.wx-now {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.625rem;
+}
+
+.wx-now .wx-icon {
+  grid-row: span 2;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.wx-temp {
+  font-size: 2.375rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.wx-cond {
+  color: var(--mute);
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wx-icon {
+  color: var(--ink);
+  flex: none;
+}
+
+.wx-warning {
+  background: color-mix(in srgb, var(--acc) 22%, transparent);
+  color: var(--acc);
+  border-radius: 0.75rem;
+  padding: 0.375rem 0.625rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.wx-next {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.wx-next li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: var(--tile2);
+  border-radius: 0.875rem;
+  padding: 0.375rem 0.25rem;
+}
+
+.wx-next .wx-icon {
+  width: 1.875rem;
+  height: 1.875rem;
+}
+
+.wx-next .num {
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.wx-message {
+  margin: 0;
+  color: var(--mute);
+  font-size: 1.125rem;
+}
+
+.wx-updated {
+  font-size: 0.9375rem;
+}
+
+/* ---- speed gauge */
+
+.speedo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.dial {
+  position: relative;
+  width: min(100%, 60vmin, 18.75rem);
+  aspect-ratio: 1;
+}
+
+.gauge {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.gauge svg {
+  width: 100%;
+  height: 100%;
+}
+
+.gauge-track {
+  stroke: var(--tile2);
+}
+
+.gauge-fill {
+  stroke: var(--acc);
+}
+
+.gauge-read {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.gauge-speed {
+  font-size: clamp(4rem, 20vmin, 7.5rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.heading {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.heading-point {
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+/* First-launch explanation, laid over the dial until the driver agrees to share location. */
+.location-ask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  background: var(--tile);
+  border-radius: 1.375rem;
+}
+
+.location-ask p {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.allow-location {
+  padding: 0 1.5rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  background: var(--acc);
+  color: #04101f;
+}
+
+.note {
+  margin: 0.5rem 0 0;
+  text-align: center;
+  color: var(--mute);
+  font-size: 1rem;
+}
+
+.placeholder {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.placeholder h1 {
+  margin: 0;
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  font-weight: 600;
+  font-size: 2.5rem;
+}
+
+/* ---- look: Day is the standard look; Night is the same look dimmed (set on <html> by ThemeEffect) */
+
+html[data-theme='night'] #root {
+  filter: brightness(0.6);
+}
+
+/* ---- pager footer: dots, with the settings gear on page 1 */
+
+.pager-layer {
+  display: contents;
+}
+
+.pager-foot {
+  position: relative;
+}
+
+.gear {
+  position: absolute;
+  right: max(0.75rem, env(safe-area-inset-right));
+  top: 0;
+  width: 3.5rem;
+  background: none;
+  color: var(--mute);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- settings: full screen above the pager */
+
+.settings {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: var(--bg);
+  padding: max(0.625rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
+    max(0.625rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.settings-head h1 {
+  margin: 0;
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.settings-note {
+  margin: 2px 0 0;
+  color: var(--mute);
+}
+
+.settings-back {
+  min-width: 6rem;
+  padding: 0 1.25rem;
+  font-size: 1.25rem;
+}
+
+.settings-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.settings-tabs {
+  flex: 0 0 11.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+}
+
+.settings-tab {
+  font-size: 1.25rem;
+  text-align: left;
+  padding: 0 1.125rem;
+  background: var(--tile);
+}
+
+.settings-tab[aria-selected='true'] {
+  background: var(--tile2);
+  box-shadow: inset 0.25rem 0 var(--acc);
+}
+
+.settings-panel {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--tile);
+  border-radius: 1.375rem;
+  padding: 0.875rem 1rem;
+}
+
+.theme-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.theme-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0.5rem 1.125rem;
+  text-align: left;
+}
+
+.theme-choice-label {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.theme-choice[aria-checked='true'] {
+  box-shadow: inset 0 0 0 3px var(--acc);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---- trip timer */
+.trip {
+  margin-top: 0.875rem;
+}
+
+.trip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.trip-time {
+  font-size: clamp(2rem, 9vmin, 3.5rem);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.reset {
+  padding: 0 1.25rem;
+}
+
+/* ---- Spotify: green accent on music buttons, generated playlist covers */
+.spot-button {
+  background: var(--spot);
+  color: #04170b;
+  font-weight: 600;
+}
+
+.cover {
+  display: block;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0.75rem;
+}
+
+/* Player widget (playlist chooser) */
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+}
+
+.player-now {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.player-now .cover {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.625rem;
+}
+
+.player-name {
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-controls {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 0.5rem;
+}
+
+.player-controls button {
+  font-size: 1.625rem;
+}
+
+.player-empty {
+  margin: 0;
+  color: var(--mute);
+  font-size: 1.25rem;
+}
+
+/* ---- Waze buttons (cyan accent) and the row under the gauge */
+
+.waze-button {
+  background: var(--waze);
+  color: #031a22;
+  font-weight: 600;
+}
+
+.launch-row {
+  display: flex;
+  gap: 0.75rem;
+  align-self: stretch;
+}
+
+.launch-row > * {
+  flex: 1;
+}
+
+.launch-button {
+  min-height: 4rem;
+  font-size: 1.625rem;
+  border-radius: 1.25rem;
+}
+
+/* ---- pages 2 and 3: title row and a grid of big buttons */
+
+.launch-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.page-head h1 {
+  margin: 0;
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  font-weight: 600;
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+.page-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.page-actions button {
+  padding: 0 1.375rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.place-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(3.5rem, 1fr);
+  gap: 0.75rem;
+  padding-bottom: 0.25rem;
+}
+
+.place-button {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.5rem 1rem;
+  background: var(--tile);
+  border-left: 0.375rem solid var(--waze);
+  border-radius: 1.25rem;
+  text-align: left;
+}
+
+.place-icon {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--waze);
+}
+
+.place-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.place-name {
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.place-address {
+  font-size: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- settings: destinations editor */
+
+.destinations,
+.add-place,
+.name-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.search-form,
+.saved-place-head,
+.name-form-actions {
+  display: flex;
+  gap: 0.625rem;
+}
+
+.text-input {
+  flex: 1;
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  font: inherit;
+  font-size: 1.25rem;
+  color: var(--ink);
+  background: var(--tile2);
+  border: 2px solid var(--line);
+  border-radius: 1.125rem;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.search-button,
+.save-button,
+.delete-button,
+.name-form-actions button {
+  padding: 0 1.25rem;
+  font-size: 1.25rem;
+}
+
+.search-button,
+.save-button {
+  background: var(--waze);
+  color: #031a22;
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.limit-message {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border-radius: 1.125rem;
+  background: var(--tile2);
+  font-size: 1.25rem;
+}
+
+.playlist-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.playlist-button {
+  width: 100%;
+  min-height: 5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  text-align: left;
+  background: var(--tile);
+  box-shadow: inset 0.25rem 0 var(--spot);
+}
+
+.playlist-button-name {
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-empty {
+  margin: 0;
+}
+
+/* ---- Playlists in settings */
+.playlists-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.playlist-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1 1 12.5rem;
+}
+
+.playlists-editor input[type='text'] {
+  min-height: 3.5rem;
+  font: inherit;
+  font-size: 1.25rem;
+  color: var(--ink);
+  background: var(--tile2);
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+  padding: 0 0.875rem;
+}
+
+.add-playlist {
+  padding: 0 1.5rem;
+  font-size: 1.25rem;
+}
+
+.form-error {
+  margin: 0;
+  color: #ff8a80;
+  font-size: 1.125rem;
+}
+
+.candidates,
+.saved-places,
+.playlist-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.attribution {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.name-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.name-field input {
+  flex: none;
+}
+
+.candidate {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  text-align: left;
+  font-size: 1.125rem;
+}
+
+.picked-address {
+  margin: 0;
+  color: var(--mute);
+  font-size: 1.125rem;
+}
+
+.saved-place {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.75rem;
+  background: var(--tile2);
+  border-radius: 1.125rem;
+}
+
+.saved-place-head button {
+  width: 3.5rem;
+  background: var(--tile);
+  font-size: 1.5rem;
+}
+
+.saved-place-head .delete-button {
+  width: auto;
+}
+
+.saved-place-address {
+  font-size: 1rem;
+}
+
+.icon-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.icon-choice {
+  width: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tile);
+}
+
+.icon-choice .place-icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.icon-choice[aria-checked='true'] {
+  box-shadow: inset 0 0 0 3px var(--waze);
+}
+
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.empty-state button {
+  min-width: 15rem;
+  min-height: 4.5rem;
+  font-size: 1.625rem;
+}
+
+.playlist-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.playlist-row input {
+  flex: 1;
+}
+
+.playlist-row button {
+  width: 3.5rem;
+  font-size: 1.375rem;
+}
+
+.playlist-row button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---- portrait: page 1 stacks (gauge on top, clock and weather side by side beneath),
+   pages 2 and 3 use 2 columns. A page may scroll vertically here so nothing is ever clipped. */
+@media (orientation: portrait) {
+  .page {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+    padding-bottom: 0.75rem;
+  }
+
+  .page::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dashboard {
+    height: auto;
+    min-height: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'centre centre'
+      'left right';
+  }
+
+  .centre-column {
+    grid-area: centre;
+  }
+
+  .clock-tile {
+    grid-area: left;
+    justify-content: flex-start;
+  }
+
+  .right-column {
+    grid-area: right;
+  }
+
+  .clock {
+    font-size: clamp(2.75rem, 12vmin, 5rem);
+  }
+
+  .launch-page {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .page-head {
+    flex-wrap: wrap;
+  }
+
+  .place-grid,
+  .playlist-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .place-grid {
+    flex: none;
+    align-content: start;
+    grid-auto-rows: 5rem;
+  }
+
+  /* Settings: the section tabs become a row above the panel. */
+  .settings-head {
+    flex-wrap: wrap;
+  }
+
+  .settings-body {
+    flex-direction: column;
+  }
+
+  .settings-tabs {
+    flex: none;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+
+  .settings-tab {
+    flex: none;
+  }
+
+  /* Editor rows wrap so the name field keeps a usable width. */
+  .saved-place-head,
+  .playlist-row {
+    flex-wrap: wrap;
+  }
+
+  .saved-place-head .name-field {
+    flex-basis: 100%;
+  }
+
+  .playlist-row .name-field {
+    flex: 1 1 8rem;
+  }
+}
