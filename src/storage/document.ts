@@ -89,3 +89,19 @@ export function loadDocument(storage: Storage): SavedDocument {
 export function saveDocument(storage: Storage, doc: SavedDocument): void {
   storage.write(JSON.stringify(doc))
 }
+
+/**
+ * Change part of the saved document. Re-reads storage first and applies the
+ * patch to that, so a write never replaces newer changes with a stale copy
+ * held in memory. Always save through this (or `useSavedDocument`), never
+ * `saveDocument` with a document read earlier.
+ */
+export function updateDocument(
+  storage: Storage,
+  patch: Partial<SavedDocument> | ((current: SavedDocument) => Partial<SavedDocument>),
+): SavedDocument {
+  const current = loadDocument(storage)
+  const next = { ...current, ...(typeof patch === 'function' ? patch(current) : patch) }
+  saveDocument(storage, next)
+  return next
+}

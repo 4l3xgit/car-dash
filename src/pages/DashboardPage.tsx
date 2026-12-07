@@ -1,4 +1,5 @@
 import { formatDate, formatTime } from '../format'
+import { SpeedGauge } from '../SpeedGauge'
 import { useNow } from '../useNow'
 
 export function DashboardPage() {
@@ -9,6 +10,7 @@ export function DashboardPage() {
         <div className="lbl">{formatDate(now)}</div>
         <div className="num clock">{formatTime(now)}</div>
       </section>
+      <SpeedGauge />
     </div>
   )
 }
