@@ -89,15 +89,33 @@ export interface Playback {
   artist: string
   artUrl: string | null
   isPlaying: boolean
+  /** Position in the track when Spotify answered, ms. */
+  progressMs: number
+  /** Track length, ms. */
+  durationMs: number
 }
 
 export type SpotifyStatus = 'connected' | 'disconnected'
 
+/**
+ * Why a Connect did not finish. `no-verifier` means the page came back from
+ * Spotify but the sign-in started elsewhere (e.g. the installed iOS app and
+ * the in-app browser sheet do not share storage).
+ */
+export type ConnectProblem = 'no-verifier' | 'state-mismatch' | 'denied' | 'failed'
+
 export interface Spotify {
   status(): SpotifyStatus
-  /** Notified when the status changes (connect, disconnect, failed token refresh). */
+  /** Notified when the status changes (connect, disconnect, failed token refresh) or `connectProblem` changes. */
   onStatusChange(listener: (status: SpotifyStatus) => void): Cancel
-  /** OAuth Authorization Code with PKCE. */
+  /** Why the last Connect did not finish, or null. Cleared by the next `connect` and by `disconnect`. */
+  connectProblem(): ConnectProblem | null
+  /**
+   * OAuth Authorization Code with PKCE. The real adapter leaves the page for
+   * Spotify; the app finishes the sign-in when Spotify sends the browser back
+   * (the adapter does that itself at start-up and reports through `status` /
+   * `connectProblem`).
+   */
   connect(): Promise<void>
   disconnect(): Promise<void>
   /** `null` when nothing is playing. Rejects with `SpotifyError`. */

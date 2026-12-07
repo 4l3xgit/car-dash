@@ -5,7 +5,7 @@ import { realLocation } from './location'
 import { realOpener } from './opener'
 import { realScreen } from './screen'
 import { realStorage } from './storage'
-import { stubSpotify } from './stubs'
+import { createRealSpotify } from './spotify'
 import { realWeather } from './weather'
 
 /** The Services the installed app runs with. Replace a stub here when its ticket lands. */
@@ -16,7 +16,7 @@ export function createRealServices(): Services {
     location: realLocation,
     weather: realWeather,
     geocoder: realGeocoder,
-    spotify: stubSpotify,
+    spotify: createRealSpotify(realStorage),
     opener: realOpener,
     screen: realScreen,
   }

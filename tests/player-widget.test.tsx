@@ -154,9 +154,9 @@ describe('player widget (playlist chooser)', () => {
     })
   })
 
-  describe('whatever the Spotify connection', () => {
-    it('stays a chooser and never calls Spotify, even when connected', async () => {
-      const { user, services } = renderApp({ storage: withLists(), spotify: new FakeSpotify('connected') })
+  describe('without a Spotify connection', () => {
+    it('stays a chooser and never calls Spotify', async () => {
+      const { user, services } = renderApp({ storage: withLists(), spotify: new FakeSpotify('disconnected') })
 
       await user.click(next())
       await user.click(play())

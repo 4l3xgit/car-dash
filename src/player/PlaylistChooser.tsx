@@ -4,8 +4,12 @@ import { SPOTIFY_URL } from '../playlists'
 import { usePlaylists } from '../usePlaylists'
 import { NextIcon, PlayIcon, PreviousIcon } from './icons'
 
-/** Player widget without a Spotify connection: flip through saved playlists, play opens the one shown. */
-export function PlaylistChooser() {
+/**
+ * Flip through the saved playlists; play starts the one shown. Without a Spotify
+ * connection play opens it in Spotify; the real player passes `onPlay` for when
+ * Spotify is connected but nothing is playing.
+ */
+export function PlaylistChooser({ onPlay }: { onPlay?: () => void } = {}) {
   const { opener } = useServices()
   const { selected, step, open } = usePlaylists()
 
@@ -30,7 +34,7 @@ export function PlaylistChooser() {
         <button type="button" aria-label="Previous playlist" onClick={() => step(-1)}>
           <PreviousIcon />
         </button>
-        <button type="button" className="spot-button" aria-label="Play" onClick={() => open(selected)}>
+        <button type="button" className="spot-button" aria-label="Play" onClick={() => (onPlay ? onPlay() : open(selected))}>
           <PlayIcon />
         </button>
         <button type="button" aria-label="Next playlist" onClick={() => step(1)}>

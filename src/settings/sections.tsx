@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { DestinationsSection } from './DestinationsSection'
 import { PlaylistsSection } from './PlaylistsSection'
+import { SpotifySection } from './SpotifySection'
 import { ThemeSection } from './ThemeSection'
 
 /** One tab of the settings screen. */
@@ -20,4 +21,5 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
   { id: 'theme', title: 'Theme', render: () => <ThemeSection /> },
   { id: 'destinations', title: 'Destinations', render: () => <DestinationsSection /> },
   { id: 'playlists', title: 'Playlists', render: () => <PlaylistsSection /> },
+  { id: 'spotify', title: 'Spotify', render: () => <SpotifySection /> },
 ]

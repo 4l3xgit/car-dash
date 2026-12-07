@@ -1,4 +1,4 @@
-import type { Cancel, Playback, Spotify, SpotifyErrorKind, SpotifyStatus } from '../../services/types'
+import type { Cancel, ConnectProblem, Playback, Spotify, SpotifyErrorKind, SpotifyStatus } from '../../services/types'
 import { SpotifyError } from '../../services/types'
 import { inActAsync } from '../act'
 
@@ -11,6 +11,7 @@ export class FakeSpotify implements Spotify {
   readonly calls: string[][] = []
   private current: SpotifyStatus
   private playback: Playback | null = null
+  private problem: ConnectProblem | null = null
   private failures: SpotifyErrorKind[] = []
   private listeners = new Set<(status: SpotifyStatus) => void>()
 
@@ -27,13 +28,19 @@ export class FakeSpotify implements Spotify {
     return () => this.listeners.delete(listener)
   }
 
+  connectProblem(): ConnectProblem | null {
+    return this.problem
+  }
+
   async connect(): Promise<void> {
     this.record('connect')
+    this.problem = null
     this.setStatus('connected')
   }
 
   async disconnect(): Promise<void> {
     this.record('disconnect')
+    this.problem = null
     this.setStatus('disconnected')
   }
 
@@ -63,6 +70,14 @@ export class FakeSpotify implements Spotify {
   /** Change the connection status as if the driver connected/disconnected (or a refresh failed). */
   async setConnection(status: SpotifyStatus): Promise<void> {
     await inActAsync(() => this.setStatus(status))
+  }
+
+  /** Pretend a sign-in came back from Spotify but could not be finished. */
+  async setConnectProblem(problem: ConnectProblem | null): Promise<void> {
+    await inActAsync(() => {
+      this.problem = problem
+      this.listeners.forEach((l) => l(this.current))
+    })
   }
 
   /** What `getPlayback` reports from now on. */

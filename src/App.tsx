@@ -1,5 +1,8 @@
+import { useEffect } from 'react'
 import { LocationProvider } from './LocationContext'
 import { Pager } from './Pager'
+import { PlayerProvider } from './player/PlayerProvider'
+import { useSpotifyConnection } from './player/useSpotifyConnection'
 import { ServicesProvider } from './ServicesContext'
 import { SettingsProvider, useSettings } from './settings/SettingsProvider'
 import { SettingsView } from './settings/SettingsView'
@@ -11,7 +14,12 @@ import { useKeepAwake } from './useKeepAwake'
 
 function Shell() {
   useKeepAwake()
-  const { isOpen } = useSettings()
+  const { isOpen, open } = useSettings()
+  // A sign-in that came back from Spotify but could not be finished: show why, where the driver can read it.
+  const { problem } = useSpotifyConnection()
+  useEffect(() => {
+    if (problem) open('spotify')
+  }, [problem, open])
   return (
     <>
       {/* The pager stays mounted under settings (keeps its page); it is just unreachable. */}
@@ -34,7 +42,9 @@ export function App({ services }: AppProps) {
         <LocationProvider>
           <SettingsProvider sections={SETTINGS_SECTIONS}>
             <ThemeEffect />
-            <Shell />
+            <PlayerProvider>
+              <Shell />
+            </PlayerProvider>
           </SettingsProvider>
         </LocationProvider>
       </SavedDocumentProvider>
