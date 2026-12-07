@@ -1,13 +1,12 @@
-export type PlayerMode = 'chooser'
+import { type PlayerMode, usePlayer } from './PlayerProvider'
+
+export type { PlayerMode }
 
 /**
- * Which mode the player widget is in.
- *
- * TODO(#10): choose from the Spotify service status: 'player' when connected
- * and the last call succeeded, 'chooser' when not connected or after a
- * Premium-required error. Add the 'player' case to `PlayerWidget`. Until then
- * the widget is always the chooser, which never touches the Spotify service.
+ * Which mode the player widget is in: the real player while Spotify is
+ * connected and its last call worked, the playlist chooser otherwise (not
+ * connected, a failed call, or Premium needed for controls).
  */
 export function usePlayerMode(): PlayerMode {
-  return 'chooser'
+  return usePlayer().mode
 }

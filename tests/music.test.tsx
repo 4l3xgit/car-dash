@@ -66,11 +66,12 @@ describe('Music page', () => {
     expect(services.opener.opened).toEqual(['https://open.spotify.com/'])
   })
 
-  it('never calls the Spotify service', async () => {
+  it('opens playlists through the Opener and never starts them through the Spotify service, even when connected', async () => {
     const { user, services } = renderApp({ storage: withLists(), spotify: new FakeSpotify('connected') })
     await goToMusic(user)
     await user.click(screen.getByRole('button', { name: 'Road trip' }))
 
-    expect(services.spotify.calls).toEqual([])
+    expect(services.spotify.commands('playPlaylist')).toEqual([])
+    expect(services.opener.opened).toEqual([urlOf('RoadTrip0000000000000a')])
   })
 })
