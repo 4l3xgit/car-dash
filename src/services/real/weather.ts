@@ -5,6 +5,7 @@ import type { Forecast, Weather } from '../types'
  * no timezone handling is needed; `timezone=auto` is only required for `daily`.
  * `forecast_hours` counts from the current hour, `forecast_minutely_15` from the current 15-minute step.
  */
+const SLOT_MS = 15 * 60_000
 const URL = 'https://api.open-meteo.com/v1/forecast'
 
 interface OpenMeteoResponse {
@@ -40,8 +41,10 @@ export const realWeather: Weather = {
         weatherCode: data.hourly.weather_code[i]!,
         precipitationProbability: data.hourly.precipitation_probability[i]!,
       })),
+      // minutely_15 precipitation is the sum over the PRECEDING 15 minutes, so
+      // Open-Meteo's timestamp is the slot's end. `Forecast` wants the slot start.
       minutely15: data.minutely_15.time.map((t, i) => ({
-        time: t * 1000,
+        time: t * 1000 - SLOT_MS,
         precipitationMm: data.minutely_15.precipitation[i] ?? 0,
       })),
       sunrise: data.daily.sunrise[0]! * 1000,

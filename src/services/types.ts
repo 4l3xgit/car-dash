@@ -47,7 +47,7 @@ export interface Location {
 export interface Forecast {
   current: { temperatureC: number; weatherCode: number }
   hourly: { time: number; temperatureC: number; weatherCode: number; precipitationProbability: number }[]
-  /** Precipitation in mm per 15-minute slot. `time` is the slot start, ms since epoch. */
+  /** Precipitation in mm per 15-minute slot. `time` is the slot START (not its end), ms since epoch. */
   minutely15: { time: number; precipitationMm: number }[]
   /** Today's sunrise and sunset, ms since epoch. */
   sunrise: number
