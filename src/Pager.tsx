@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import { GearIcon } from './GearIcon'
+import { useSettings } from './settings/SettingsProvider'
 import { useIdleReturn } from './useIdleReturn'
 import { DashboardPage } from './pages/DashboardPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
@@ -16,6 +18,7 @@ export function Pager() {
   // events of the pages passed on the way, so the dot doesn't flicker.
   const target = useRef<number | null>(null)
   const [active, setActive] = useState(0)
+  const settings = useSettings()
 
   const goTo = (index: number) => {
     target.current = index
@@ -55,20 +58,27 @@ export function Pager() {
           </section>
         ))}
       </div>
-      <div className="dots" role="tablist" aria-label="Pages">
-        {PAGES.map((page, i) => (
-          <button
-            key={page.name}
-            type="button"
-            role="tab"
-            className="dot-button"
-            aria-label={page.name}
-            aria-selected={i === active}
-            onClick={() => goTo(i)}
-          >
-            <span className="dot" />
+      <div className="pager-foot">
+        <div className="dots" role="tablist" aria-label="Pages">
+          {PAGES.map((page, i) => (
+            <button
+              key={page.name}
+              type="button"
+              role="tab"
+              className="dot-button"
+              aria-label={page.name}
+              aria-selected={i === active}
+              onClick={() => goTo(i)}
+            >
+              <span className="dot" />
+            </button>
+          ))}
+        </div>
+        {active === 0 && (
+          <button type="button" className="gear" aria-label="Settings" onClick={() => settings.open()}>
+            <GearIcon />
           </button>
-        ))}
+        )}
       </div>
     </div>
   )

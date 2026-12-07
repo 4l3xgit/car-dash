@@ -1,0 +1,19 @@
+import type { ReactNode } from 'react'
+import { ThemeSection } from './ThemeSection'
+
+/** One tab of the settings screen. */
+export interface SettingsSection {
+  /** Stable name, used to open settings at this section: `useSettings().open(id)`. */
+  id: string
+  /** Tab label. */
+  title: string
+  render: () => ReactNode
+}
+
+/**
+ * The settings sections, in tab order. To add one (Destinations, Playlists,
+ * Spotify): write its component and add one entry here. Nothing else changes.
+ */
+export const SETTINGS_SECTIONS: SettingsSection[] = [
+  { id: 'theme', title: 'Theme', render: () => <ThemeSection /> },
+]
