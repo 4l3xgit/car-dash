@@ -1,5 +1,5 @@
 import type { Cancel, Clock } from '../../services/types'
-import { inAct } from '../act'
+import { inAct, inActAsync } from '../act'
 
 interface Timer {
   id: number
@@ -36,20 +36,31 @@ export class FakeClock implements Clock {
 
   /** Move time forward, firing every timer that comes due, in order. */
   advance(ms: number): void {
+    inAct(() => this.run(ms))
+  }
+
+  /**
+   * Like `advance`, but inside async `act`: use it when a timer starts async
+   * work (a fetch, a poll), so the promises it kicks off settle and render
+   * before the test goes on. Await it.
+   */
+  async advanceAsync(ms: number): Promise<void> {
+    await inActAsync(() => this.run(ms))
+  }
+
+  private run(ms: number): void {
     const target = this.time + ms
-    inAct(() => {
-      for (;;) {
-        const next = this.timers
-          .filter((t) => t.due <= target)
-          .sort((a, b) => a.due - b.due || a.id - b.id)[0]
-        if (!next) break
-        this.time = next.due
-        if (next.every === null) this.timers = this.timers.filter((t) => t !== next)
-        else next.due += next.every
-        next.fn()
-      }
-      this.time = target
-    })
+    for (;;) {
+      const next = this.timers
+        .filter((t) => t.due <= target)
+        .sort((a, b) => a.due - b.due || a.id - b.id)[0]
+      if (!next) break
+      this.time = next.due
+      if (next.every === null) this.timers = this.timers.filter((t) => t !== next)
+      else next.due += next.every
+      next.fn()
+    }
+    this.time = target
   }
 
   /** Number of timers currently scheduled (to check nothing leaks). */

@@ -2,6 +2,7 @@ import { formatDate, formatTime } from '../format'
 import { SpeedGauge } from '../SpeedGauge'
 import { TripTimer } from '../TripTimer'
 import { useNow } from '../useNow'
+import { WeatherTile } from '../WeatherTile'
 
 export function DashboardPage() {
   const now = useNow()
@@ -15,7 +16,9 @@ export function DashboardPage() {
       <div className="centre-column">
         <SpeedGauge />
       </div>
-      <div className="right-column" />
+      <div className="right-column">
+        <WeatherTile />
+      </div>
     </div>
   )
 }
