@@ -44,7 +44,7 @@ describe('speed gauge', () => {
 
     expect(gauge()).toHaveTextContent('--')
     expect(gauge()).not.toHaveTextContent(/\d/)
-    expect(gauge()).toHaveAttribute('aria-valuenow', '0')
+    expect(gauge()).not.toHaveAttribute('aria-valuenow')
   })
 
   it('shows dashes when a fix has no speed, then recovers on the next fix with one', () => {
@@ -54,7 +54,7 @@ describe('speed gauge', () => {
     services.location.emitFix({ speed: null })
     expect(gauge()).toHaveTextContent('--')
     expect(gauge()).not.toHaveTextContent(/\d/)
-    expect(gauge()).toHaveAttribute('aria-valuenow', '0')
+    expect(gauge()).not.toHaveAttribute('aria-valuenow')
 
     services.location.emitFix({ speed: 10 })
     expect(gauge()).toHaveTextContent('36')

@@ -140,7 +140,7 @@ button:focus-visible {
 .dashboard {
   height: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 12px;
   align-content: start;
 }
@@ -149,13 +149,25 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  max-width: 320px;
 }
 
 .clock {
   font-size: clamp(64px, 18vmin, 120px);
   font-weight: 500;
   line-height: 1;
+}
+
+/* Centre: gauge, with the Waze/Spotify row to go below. Right: weather on top, player below. */
+.centre-column,
+.right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.centre-column {
+  align-items: center;
+  justify-content: center;
 }
 
 /* ---- speed gauge */

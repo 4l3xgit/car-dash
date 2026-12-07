@@ -24,7 +24,7 @@ export function SpeedGauge() {
           aria-label="Speed"
           aria-valuemin={0}
           aria-valuemax={GAUGE_MAX_KMH}
-          aria-valuenow={Math.min(kmh ?? 0, GAUGE_MAX_KMH)}
+          aria-valuenow={kmh === null ? undefined : Math.min(kmh, GAUGE_MAX_KMH)}
           aria-valuetext={kmh === null ? 'No speed' : `${kmh} km/h`}
         >
           <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">

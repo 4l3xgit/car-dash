@@ -10,7 +10,10 @@ export function DashboardPage() {
         <div className="lbl">{formatDate(now)}</div>
         <div className="num clock">{formatTime(now)}</div>
       </section>
-      <SpeedGauge />
+      <div className="centre-column">
+        <SpeedGauge />
+      </div>
+      <div className="right-column" />
     </div>
   )
 }
