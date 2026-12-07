@@ -1,3 +1,4 @@
+import { WazeIcon } from '../BrandIcons'
 import { useServices } from '../ServicesContext'
 import { PlaceIcon } from '../PlaceIcon'
 import { WAZE_URL, placeLabel, shortAddress, wazeUrlFor } from '../destinations'
@@ -17,6 +18,7 @@ export function NavigatePage() {
         <h1>Navigate</h1>
         <div className="page-actions">
           <button type="button" className="waze-button" onClick={() => opener.open(WAZE_URL)}>
+            <WazeIcon />
             Open Waze
           </button>
           <button type="button" onClick={() => settings.open('destinations')}>
