@@ -1,3 +1,4 @@
+import { SpotifyIcon } from '../BrandIcons'
 import { PlaylistCover } from '../PlaylistCover'
 import { SPOTIFY_URL } from '../playlists'
 import { useServices } from '../ServicesContext'
@@ -14,6 +15,7 @@ export function MusicPage() {
         <h1>Music</h1>
         <div className="page-actions">
           <button type="button" className="spot-button" onClick={() => opener.open(SPOTIFY_URL)}>
+            <SpotifyIcon />
             Open Spotify
           </button>
           <button type="button" onClick={() => settings.open('playlists')}>

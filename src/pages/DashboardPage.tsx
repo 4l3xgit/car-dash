@@ -1,3 +1,4 @@
+import { SpotifyIcon, WazeIcon } from '../BrandIcons'
 import { WAZE_URL } from '../destinations'
 import { formatDate, formatTime } from '../format'
 import { PlayerWidget } from '../player/PlayerWidget'
@@ -21,11 +22,11 @@ export function DashboardPage() {
       <div className="centre-column">
         <SpeedGauge />
         <div className="launch-row">
-          <button type="button" className="launch-button waze-button" onClick={() => opener.open(WAZE_URL)}>
-            Waze
+          <button type="button" className="launch-button waze-button" aria-label="Waze" onClick={() => opener.open(WAZE_URL)}>
+            <WazeIcon />
           </button>
-          <button type="button" className="launch-button spot-button" onClick={() => opener.open(SPOTIFY_URL)}>
-            Spotify
+          <button type="button" className="launch-button spot-button" aria-label="Spotify" onClick={() => opener.open(SPOTIFY_URL)}>
+            <SpotifyIcon />
           </button>
         </div>
       </div>

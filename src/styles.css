@@ -569,13 +569,16 @@ html[data-theme='night'] #root {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  /* the time never breaks; if it and Reset don't fit side by side, Reset drops below */
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
 }
 
 .trip-time {
   font-size: clamp(2rem, min(9vmin, 5vw), 3.5rem);
   font-weight: 500;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .reset {
@@ -603,17 +606,25 @@ html[data-theme='night'] #root {
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.625rem 0.75rem;
+  /* takes whatever height the weather leaves, so the column ends level with its neighbours */
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .player-now {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .player-now .cover {
-  width: 3rem;
-  height: 3rem;
+  width: auto;
+  height: 100%;
+  max-height: 5rem;
+  min-height: 3rem;
+  aspect-ratio: 1;
   border-radius: 0.625rem;
 }
 
@@ -623,8 +634,12 @@ html[data-theme='night'] #root {
   font-weight: 600;
   line-height: 1.1;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* up to 2 lines, so "Morning drive" reads in full beside the cover */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: break-word;
 }
 
 .player-controls {
@@ -634,7 +649,16 @@ html[data-theme='night'] #root {
 }
 
 .player-controls button {
-  font-size: 1.625rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+}
+
+/* Transport icons are sized by the button's font size */
+.player-controls .icon {
+  width: 1em;
+  height: 1em;
 }
 
 .player-empty {
@@ -663,9 +687,29 @@ html[data-theme='night'] #root {
 }
 
 .launch-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 4rem;
   font-size: 1.625rem;
   border-radius: 1.25rem;
+}
+
+/* Brand marks (BrandIcons.tsx) take the button's text colour and scale with the font size */
+.brand-icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+.launch-button .brand-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.page-actions .brand-icon {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 /* On a short screen the gauge needs the height more than the buttons need to be big (3.5rem is the minimum touch size). */
@@ -673,6 +717,11 @@ html[data-theme='night'] #root {
   .launch-button {
     min-height: 3.5rem;
     font-size: 1.5rem;
+  }
+
+  .launch-button .brand-icon {
+    width: 2.125rem;
+    height: 2.125rem;
   }
 }
 
@@ -706,6 +755,10 @@ html[data-theme='night'] #root {
 }
 
 .page-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   padding: 0 1.375rem;
   font-size: 1.25rem;
   font-weight: 600;
@@ -1028,11 +1081,11 @@ button:disabled {
 
   .weather-tile {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto auto minmax(0, 1fr);
     grid-template-areas:
-      'now warn'
-      'next next'
-      'upd upd';
+      'icon temp aside'
+      'next next next'
+      'upd upd upd';
     align-items: center;
     gap: 0.375rem 0.5rem;
     padding: 0.5rem 0.75rem;
@@ -1043,26 +1096,35 @@ button:disabled {
     font-size: 1rem;
   }
 
+  /* icon, temperature and condition (or the rain warning) become cells of the tile's grid */
   .wx-now {
-    grid-area: now;
+    display: contents;
   }
 
   .wx-now .wx-icon {
-    grid-row: auto;
+    grid-area: icon;
     width: 2rem;
     height: 2rem;
   }
 
-  .wx-now .wx-cond {
-    display: none;
-  }
-
   .wx-temp {
+    grid-area: temp;
     font-size: 1.75rem;
   }
 
+  .wx-now .wx-cond {
+    grid-area: aside;
+    font-size: 1rem;
+    min-width: 0;
+  }
+
+  /* the rain warning takes the condition's place */
+  .weather-tile:has(.wx-warning) .wx-cond {
+    display: none;
+  }
+
   .wx-warning {
-    grid-area: warn;
+    grid-area: aside;
     padding: 0.25rem 0.5rem;
     border-radius: 0.625rem;
     font-size: 1.0625rem;
@@ -1106,15 +1168,24 @@ button:disabled {
   }
 }
 
-/* a narrow column (small phone): drop the weather icon beside the temperature so the rain warning fits */
+/* a narrow column (small phone): the rain warning needs the room, so it replaces the icon while it shows */
 @container right (max-height: 26rem) and (max-width: 14rem) {
-  .wx-now .wx-icon {
+  .weather-tile:has(.wx-warning) .wx-now .wx-icon {
     display: none;
+  }
+
+  .wx-now .wx-cond {
+    font-size: 0.875rem;
   }
 
   .wx-warning {
     font-size: 1rem;
     padding: 0.25rem;
+  }
+
+  /* leave the playlist name room beside the cover */
+  .player-now .cover {
+    max-height: 3.5rem;
   }
 }
 
