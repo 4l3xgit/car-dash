@@ -58,13 +58,22 @@ describe('Auto theme', () => {
     expect(look()).toBe('night')
   })
 
+  it('leaves no look on the page once the app is gone', () => {
+    const app = renderApp()
+    expect(look()).toBe('day')
+
+    app.unmount()
+
+    expect(look()).toBeUndefined()
+  })
+
   it('has no sunrise or sunset near the pole in midwinter: Night, and in midsummer: Day', () => {
-    renderApp({
+    const first = renderApp({
       clock: new FakeClock(utc(2026, 12, 21, 12, 0)),
       storage: new FakeStorage().seed({ lastPosition: { lat: 78.2, lng: 15.6 } }),
     })
     expect(look()).toBe('night')
-    document.documentElement.removeAttribute('data-theme')
+    first.unmount()
     renderApp({
       clock: new FakeClock(utc(2026, 6, 21, 0, 0)),
       storage: new FakeStorage().seed({ lastPosition: { lat: 78.2, lng: 15.6 } }),
