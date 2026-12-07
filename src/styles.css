@@ -386,3 +386,25 @@ html[data-theme='night'] #root {
     transition: none !important;
   }
 }
+
+/* ---- trip timer */
+.trip {
+  margin-top: 14px;
+}
+
+.trip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trip-time {
+  font-size: clamp(32px, 9vmin, 56px);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.reset {
+  padding: 0 20px;
+}
