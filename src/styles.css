@@ -340,6 +340,133 @@ button:focus-visible {
   font-size: 40px;
 }
 
+/* ---- look: Day is the standard look; Night is the same look dimmed (set on <html> by ThemeEffect) */
+
+html[data-theme='night'] #root {
+  filter: brightness(0.6);
+}
+
+/* ---- pager footer: dots, with the settings gear on page 1 */
+
+.pager-layer {
+  display: contents;
+}
+
+.pager-foot {
+  position: relative;
+}
+
+.gear {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  top: 0;
+  width: 56px;
+  background: none;
+  color: var(--mute);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- settings: full screen above the pager */
+
+.settings {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--bg);
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.settings-head h1 {
+  margin: 0;
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.settings-note {
+  margin: 2px 0 0;
+  color: var(--mute);
+}
+
+.settings-back {
+  min-width: 96px;
+  padding: 0 20px;
+  font-size: 20px;
+}
+
+.settings-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+}
+
+.settings-tabs {
+  flex: 0 0 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.settings-tab {
+  font-size: 20px;
+  text-align: left;
+  padding: 0 18px;
+  background: var(--tile);
+}
+
+.settings-tab[aria-selected='true'] {
+  background: var(--tile2);
+  box-shadow: inset 4px 0 var(--acc);
+}
+
+.settings-panel {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--tile);
+  border-radius: 22px;
+  padding: 14px 16px;
+}
+
+.theme-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.theme-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8px 18px;
+  text-align: left;
+}
+
+.theme-choice-label {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.theme-choice[aria-checked='true'] {
+  box-shadow: inset 0 0 0 3px var(--acc);
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
