@@ -62,6 +62,20 @@ describe('real player', () => {
     expect(screen.getByRole('button', { name: 'Next playlist' })).toBeInTheDocument()
   })
 
+  it('stays a playlist chooser when the first poll has no network, then shows the player once a poll works', async () => {
+    const spotify = new FakeSpotify('connected')
+    spotify.setPlayback(song)
+    spotify.failNext('network')
+    const { services } = renderApp({ storage: storage(), spotify })
+    await services.clock.advanceAsync(0)
+
+    expect(screen.getByRole('button', { name: 'Next playlist' })).toBeInTheDocument()
+
+    await services.clock.advanceAsync(5000)
+    expect(widget()).toHaveTextContent('Blue in Green')
+    expect(widget()).not.toHaveTextContent('Offline')
+  })
+
   describe('progress bar', () => {
     it('shows how far into the track it is', async () => {
       await playing()
@@ -192,15 +206,96 @@ describe('real player', () => {
       expect(screen.queryByText('Spotify Premium needed for controls')).not.toBeInTheDocument()
     })
 
-    it('a failed poll shows the chooser until a poll works again', async () => {
+    it('a failed poll keeps the real player on screen with the last track', async () => {
       const { services } = await playing()
 
       services.spotify.failNext('network')
       await services.clock.advanceAsync(5000)
-      expect(screen.getByRole('button', { name: 'Next playlist' })).toBeInTheDocument()
+
+      expect(widget()).toHaveTextContent('Blue in Green')
+      expect(widget()).toHaveTextContent('Miles Davis')
+      expect(screen.getByRole('img', { name: 'Album art' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Next playlist' })).not.toBeInTheDocument()
+    })
+
+    it('while offline the bar keeps advancing, stops at the track end, and polling goes on', async () => {
+      const { services } = await playing({ ...song, progressMs: 100_000 })
+
+      services.spotify.failNext('network')
+      services.spotify.failNext('network')
+      await services.clock.advanceAsync(5000)
+      expect(bar()).toHaveAttribute('aria-valuenow', '105')
+      await services.clock.advanceAsync(5000)
+      expect(bar()).toHaveAttribute('aria-valuenow', '110')
+      expect(services.spotify.commands('getPlayback')).toHaveLength(3)
+
+      services.spotify.failNext('network')
+      await services.clock.advanceAsync(15_000)
+      expect(bar()).toHaveAttribute('aria-valuenow', '120')
+    })
+
+    it('the next good poll after a failure resyncs the player', async () => {
+      const { services } = await playing()
+
+      services.spotify.failNext('network')
+      await services.clock.advanceAsync(5000)
+      services.spotify.setPlayback({ ...song, track: 'So What', progressMs: 10_000 })
+      await services.clock.advanceAsync(5000)
+
+      expect(widget()).toHaveTextContent('So What')
+      expect(bar()).toHaveAttribute('aria-valuenow', '10')
+    })
+
+    it('says it is offline while polls fail, and stops saying so once one works', async () => {
+      const { services } = await playing()
+      expect(widget()).not.toHaveTextContent('Offline')
+
+      services.spotify.failNext('network')
+      await services.clock.advanceAsync(5000)
+      expect(widget()).toHaveTextContent('Offline')
 
       await services.clock.advanceAsync(5000)
+      expect(widget()).not.toHaveTextContent('Offline')
+    })
+
+    it('a network error on a command keeps the real player and puts the play/pause button back', async () => {
+      const { user, services } = await playing()
+
+      services.spotify.failNext('network')
+      await user.click(screen.getByRole('button', { name: 'Pause' }))
+
       expect(widget()).toHaveTextContent('Blue in Green')
+      expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Next playlist' })).not.toBeInTheDocument()
+    })
+
+    it('a network error on next keeps the real player and the same track', async () => {
+      const { user, services } = await playing()
+
+      services.spotify.failNext('network')
+      await user.click(screen.getByRole('button', { name: 'Next track' }))
+
+      expect(widget()).toHaveTextContent('Blue in Green')
+      expect(screen.getByRole('button', { name: 'Next track' })).toBeInTheDocument()
+    })
+
+    it('a failed play keeps a paused track paused on screen', async () => {
+      const { user, services } = await playing({ ...song, isPlaying: false })
+
+      services.spotify.failNext('network')
+      await user.click(screen.getByRole('button', { name: 'Play' }))
+
+      expect(widget()).toHaveTextContent('Blue in Green')
+      expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument()
+    })
+
+    it('losing the connection (not-connected) still goes back to the chooser', async () => {
+      const { services } = await playing()
+
+      services.spotify.failNext('not-connected')
+      await services.clock.advanceAsync(5000)
+
+      expect(screen.getByRole('button', { name: 'Next playlist' })).toBeInTheDocument()
     })
 
     it('disconnecting returns to the chooser and stops polling', async () => {

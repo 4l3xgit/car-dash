@@ -6,7 +6,7 @@ import { formatTrackTime, progressAt } from './progress'
 
 /** Player widget while Spotify is connected and working: what is playing, and the controls. */
 export function RealPlayer() {
-  const { sync, togglePlay, previous, next, playSelected } = usePlayer()
+  const { sync, offline, togglePlay, previous, next, playSelected } = usePlayer()
   const now = useNow()
 
   // Nothing is playing: pick a saved playlist and start it through Spotify.
@@ -29,16 +29,19 @@ export function RealPlayer() {
           <div className="player-artist">{playback.artist}</div>
         </div>
       </div>
-      <div
-        className="player-progress"
-        role="progressbar"
-        aria-label="Track progress"
-        aria-valuemin={0}
-        aria-valuemax={Math.floor(playback.durationMs / 1000)}
-        aria-valuenow={Math.floor(progress / 1000)}
-        aria-valuetext={`${formatTrackTime(progress)} of ${formatTrackTime(playback.durationMs)}`}
-      >
-        <div className="player-progress-fill" style={{ width: `${Math.round(fraction * 1000) / 10}%` }} />
+      <div className="player-progress-row">
+        <div
+          className="player-progress"
+          role="progressbar"
+          aria-label="Track progress"
+          aria-valuemin={0}
+          aria-valuemax={Math.floor(playback.durationMs / 1000)}
+          aria-valuenow={Math.floor(progress / 1000)}
+          aria-valuetext={`${formatTrackTime(progress)} of ${formatTrackTime(playback.durationMs)}`}
+        >
+          <div className="player-progress-fill" style={{ width: `${Math.round(fraction * 1000) / 10}%` }} />
+        </div>
+        {offline && <div className="player-offline">Offline</div>}
       </div>
       <div className="player-controls">
         <button type="button" aria-label="Previous track" onClick={previous}>
