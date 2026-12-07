@@ -569,13 +569,16 @@ html[data-theme='night'] #root {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  /* the time never breaks; if it and Reset don't fit side by side, Reset drops below */
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
 }
 
 .trip-time {
   font-size: clamp(2rem, min(9vmin, 5vw), 3.5rem);
   font-weight: 500;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .reset {
@@ -631,8 +634,12 @@ html[data-theme='night'] #root {
   font-weight: 600;
   line-height: 1.1;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* up to 2 lines, so "Morning drive" reads in full beside the cover */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: break-word;
 }
 
 .player-controls {
@@ -1174,6 +1181,11 @@ button:disabled {
   .wx-warning {
     font-size: 1rem;
     padding: 0.25rem;
+  }
+
+  /* leave the playlist name room beside the cover */
+  .player-now .cover {
+    max-height: 3.5rem;
   }
 }
 
