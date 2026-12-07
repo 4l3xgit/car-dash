@@ -34,7 +34,8 @@
 
 html,
 body {
-  height: 100%;
+  height: 100vh;
+  height: 100dvh; /* the visible area, not the one behind browser bars */
   margin: 0;
 }
 
@@ -50,7 +51,11 @@ body {
 
 #root {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100dvh;
 }
 
 .num {
@@ -113,19 +118,28 @@ button:focus-visible {
   flex: 0 0 100%;
   scroll-snap-align: start;
   scroll-snap-stop: always;
-  padding: max(0.625rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) 0
+  padding: max(0.625rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) 0.25rem
     max(0.75rem, env(safe-area-inset-left));
+}
+
+/* The footer is one 56px row (the touch height) and nothing more: no padding or
+   margins, so it costs the pages as little height as possible. The hit areas
+   run to the screen edge; the dots sit above the home-indicator zone. */
+.pager-foot {
+  flex: none;
+  height: 3.5rem;
 }
 
 .dots {
   display: flex;
   justify-content: center;
-  padding-bottom: env(safe-area-inset-bottom);
+  height: 100%;
 }
 
 /* Visually small dot, touch target at least 56px tall. */
 .dot-button {
   width: 3.5rem;
+  height: 3.5rem;
   background: none;
   display: flex;
   align-items: center;
@@ -149,8 +163,13 @@ button:focus-visible {
   height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  /* One row that fills the page and may shrink: tiles never push past the visible height. */
+  grid-template-rows: minmax(0, 1fr);
   gap: 0.75rem;
-  align-content: start;
+}
+
+.dashboard > * {
+  min-height: 0;
 }
 
 .clock-tile {
@@ -160,7 +179,8 @@ button:focus-visible {
 }
 
 .clock {
-  font-size: clamp(4rem, 18vmin, 7.5rem);
+  /* also follows the height, so a short screen (browser bars showing) gets a smaller clock */
+  font-size: clamp(2.75rem, min(18vmin, 17dvh), 7.5rem);
   font-weight: 500;
   line-height: 1;
 }
@@ -174,8 +194,17 @@ button:focus-visible {
 }
 
 .centre-column {
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
+}
+
+/*
+  The right column measures its own height (container query below), so the
+  weather and player compact themselves when it is short, whatever the cause:
+  browser bars, a small phone or a big font. rem sizes keep tablets in step.
+*/
+.right-column {
+  container: right / size;
 }
 
 /* ---- weather tile */
@@ -269,16 +298,31 @@ button:focus-visible {
 /* ---- speed gauge */
 
 .speedo {
+  flex: 1 1 0; /* the gauge gets the height the launch row leaves */
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 }
 
+/* Fills the speedo; the dial is the biggest square that fits in it. */
+.dial-box {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
 .dial {
   position: relative;
   width: min(100%, 60vmin, 18.75rem);
+  width: min(100cqw, 100cqh, 18.75rem);
   aspect-ratio: 1;
+  container-type: size;
 }
 
 .gauge {
@@ -288,6 +332,7 @@ button:focus-visible {
 }
 
 .gauge svg {
+  display: block;
   width: 100%;
   height: 100%;
 }
@@ -311,6 +356,7 @@ button:focus-visible {
 
 .gauge-speed {
   font-size: clamp(4rem, 20vmin, 7.5rem);
+  font-size: clamp(2.5rem, 32cqw, 7.5rem); /* follows the dial, which follows the free height */
   font-weight: 600;
   line-height: 1;
 }
@@ -324,6 +370,7 @@ button:focus-visible {
 
 .heading-point {
   font-size: 2rem;
+  font-size: clamp(1.25rem, 11cqw, 2rem);
   font-weight: 600;
 }
 
@@ -397,6 +444,7 @@ html[data-theme='night'] #root {
   right: max(0.75rem, env(safe-area-inset-right));
   top: 0;
   width: 3.5rem;
+  height: 3.5rem;
   background: none;
   color: var(--mute);
   display: flex;
@@ -524,7 +572,7 @@ html[data-theme='night'] #root {
 }
 
 .trip-time {
-  font-size: clamp(2rem, 9vmin, 3.5rem);
+  font-size: clamp(2rem, min(9vmin, 5vw), 3.5rem);
   font-weight: 500;
   line-height: 1;
 }
@@ -603,6 +651,7 @@ html[data-theme='night'] #root {
 }
 
 .launch-row {
+  flex: none;
   display: flex;
   gap: 0.75rem;
   align-self: stretch;
@@ -616,6 +665,14 @@ html[data-theme='night'] #root {
   min-height: 4rem;
   font-size: 1.625rem;
   border-radius: 1.25rem;
+}
+
+/* On a short screen the gauge needs the height more than the buttons need to be big (3.5rem is the minimum touch size). */
+@media (max-height: 340px) {
+  .launch-button {
+    min-height: 3.5rem;
+    font-size: 1.5rem;
+  }
 }
 
 /* ---- pages 2 and 3: title row and a grid of big buttons */
@@ -961,6 +1018,130 @@ button:disabled {
   cursor: default;
 }
 
+/* ---- short right column: weather becomes a two-row tile (the player follows below) */
+
+@container right (max-height: 26rem) {
+  .right-column {
+    gap: 0.5rem;
+  }
+
+  .weather-tile {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'now warn'
+      'next next'
+      'upd upd';
+    align-items: center;
+    gap: 0.375rem 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .wx-message {
+    grid-column: 1 / -1;
+    font-size: 1rem;
+  }
+
+  .wx-now {
+    grid-area: now;
+  }
+
+  .wx-now .wx-icon {
+    grid-row: auto;
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .wx-now .wx-cond {
+    display: none;
+  }
+
+  .wx-temp {
+    font-size: 1.75rem;
+  }
+
+  .wx-warning {
+    grid-area: warn;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.625rem;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wx-next {
+    grid-area: next;
+    gap: 0.375rem;
+  }
+
+  .wx-next li {
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 0.625rem;
+  }
+
+  .wx-next .lbl {
+    font-size: 0.875rem;
+  }
+
+  .wx-next .wx-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .wx-next .num {
+    font-size: 1.25rem;
+  }
+
+  .wx-updated {
+    grid-area: upd;
+    font-size: 0.875rem;
+    line-height: 1.1;
+  }
+}
+
+/* a narrow column (small phone): drop the weather icon beside the temperature so the rain warning fits */
+@container right (max-height: 26rem) and (max-width: 12.5rem) {
+  .wx-now .wx-icon {
+    display: none;
+  }
+
+  .wx-warning {
+    font-size: 1rem;
+    padding: 0.25rem;
+  }
+}
+
+/* ...and when it is very short, the player drops its cover art and trims its padding */
+@container right (max-height: 15rem) {
+  .player {
+    gap: 0.25rem;
+    padding: 0.375rem 0.5rem;
+  }
+
+  .player-now .cover {
+    display: none;
+  }
+
+  .player-name {
+    font-size: 1.25rem;
+  }
+
+  .player-empty {
+    font-size: 1rem;
+  }
+
+  .weather-tile {
+    padding: 0.375rem 0.625rem;
+    gap: 0.25rem 0.5rem;
+  }
+}
+
 /* ---- portrait: page 1 stacks (gauge on top, clock and weather side by side beneath),
    pages 2 and 3 use 2 columns. A page may scroll vertically here so nothing is ever clipped. */
 @media (orientation: portrait) {
@@ -978,6 +1159,8 @@ button:disabled {
   .dashboard {
     height: auto;
     min-height: 100%;
+    grid-template-rows: auto;
+    align-content: start;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
       'centre centre'
@@ -986,6 +1169,21 @@ button:disabled {
 
   .centre-column {
     grid-area: centre;
+  }
+
+  .right-column {
+    container-type: normal;
+  }
+
+  /* Stacked, nothing gives the gauge a height, so it keeps a fixed size here. */
+  .speedo {
+    flex: none;
+  }
+
+  .dial-box {
+    flex: none;
+    height: min(60vmin, 18.75rem);
+    width: 100%;
   }
 
   .clock-tile {

@@ -17,27 +17,30 @@ export function SpeedGauge() {
 
   return (
     <div className="speedo">
-      <div className="dial">
-        <div
-          className="gauge"
-          role="meter"
-          aria-label="Speed"
-          aria-valuemin={0}
-          aria-valuemax={GAUGE_MAX_KMH}
-          aria-valuenow={kmh === null ? undefined : Math.min(kmh, GAUGE_MAX_KMH)}
-          aria-valuetext={kmh === null ? 'No speed' : `${kmh} km/h`}
-        >
-          <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
-            <circle className="gauge-track" {...arc(SWEEP)} />
-            {fill > 0 && <circle className="gauge-fill" {...arc(SWEEP * fill)} />}
-          </svg>
-          <div className="gauge-read">
-            <div className="num gauge-speed">{kmh === null ? '--' : kmh}</div>
-            <div className="lbl">km/h</div>
+      {/* The box takes whatever height is left in the column; the dial is the biggest square that fits it. */}
+      <div className="dial-box">
+        <div className="dial">
+          <div
+            className="gauge"
+            role="meter"
+            aria-label="Speed"
+            aria-valuemin={0}
+            aria-valuemax={GAUGE_MAX_KMH}
+            aria-valuenow={kmh === null ? undefined : Math.min(kmh, GAUGE_MAX_KMH)}
+            aria-valuetext={kmh === null ? 'No speed' : `${kmh} km/h`}
+          >
+            <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
+              <circle className="gauge-track" {...arc(SWEEP)} />
+              {fill > 0 && <circle className="gauge-fill" {...arc(SWEEP * fill)} />}
+            </svg>
+            <div className="gauge-read">
+              <div className="num gauge-speed">{kmh === null ? '--' : kmh}</div>
+              <div className="lbl">km/h</div>
+            </div>
           </div>
-        </div>
-        <div className="heading" role="group" aria-label="Heading">
-          <span className="num heading-point">{heading ?? '--'}</span>
+          <div className="heading" role="group" aria-label="Heading">
+            <span className="num heading-point">{heading ?? '--'}</span>
+          </div>
         </div>
         {!asked && (
           <div className="location-ask">
