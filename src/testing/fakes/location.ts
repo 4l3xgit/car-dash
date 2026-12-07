@@ -4,7 +4,11 @@ import { inAct } from '../act'
 export class FakeLocation implements Location {
   private listeners = new Set<(event: LocationEvent) => void>()
 
+  /** How many times the app started watching (each real start could trigger a permission prompt). */
+  watchCalls = 0
+
   watch(listener: (event: LocationEvent) => void): Cancel {
+    this.watchCalls += 1
     this.listeners.add(listener)
     return () => this.listeners.delete(listener)
   }

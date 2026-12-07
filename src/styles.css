@@ -140,7 +140,8 @@ button:focus-visible {
 .dashboard {
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px;
   align-content: start;
 }
 
@@ -148,13 +149,93 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  max-width: 320px;
 }
 
 .clock {
   font-size: clamp(64px, 18vmin, 120px);
   font-weight: 500;
   line-height: 1;
+}
+
+/* Centre: gauge, with the Waze/Spotify row to go below. Right: weather on top, player below. */
+.centre-column,
+.right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.centre-column {
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- speed gauge */
+
+.speedo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.dial {
+  position: relative;
+  width: min(100%, 60vmin, 300px);
+  aspect-ratio: 1;
+}
+
+.gauge {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.gauge svg {
+  width: 100%;
+  height: 100%;
+}
+
+.gauge-track {
+  stroke: var(--tile2);
+}
+
+.gauge-fill {
+  stroke: var(--acc);
+}
+
+.gauge-read {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.gauge-speed {
+  font-size: clamp(64px, 20vmin, 120px);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.heading {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.heading-point {
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.note {
+  margin: 8px 0 0;
+  text-align: center;
+  color: var(--mute);
+  font-size: 16px;
 }
 
 .placeholder {
