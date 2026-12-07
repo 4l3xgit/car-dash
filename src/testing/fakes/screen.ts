@@ -5,6 +5,7 @@ export class FakeScreen implements Screen {
   private visible = true
   private listeners = new Set<(visible: boolean) => void>()
   private holds = 0
+  private requests = 0
 
   isVisible(): boolean {
     return this.visible
@@ -15,8 +16,9 @@ export class FakeScreen implements Screen {
     return () => this.listeners.delete(listener)
   }
 
-  keepAwake(): Cancel {
+  acquireWakeLock(): Cancel {
     this.holds += 1
+    this.requests += 1
     let released = false
     return () => {
       if (!released) this.holds -= 1
@@ -30,6 +32,11 @@ export class FakeScreen implements Screen {
   setVisible(visible: boolean): void {
     this.visible = visible
     inAct(() => this.listeners.forEach((l) => l(visible)))
+  }
+
+  /** How many times a wake lock was asked for since the start. */
+  get wakeLockRequests(): number {
+    return this.requests
   }
 
   /** Is something currently asking for the screen to stay awake? */

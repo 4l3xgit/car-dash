@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useIdleReturn } from './useIdleReturn'
 import { DashboardPage } from './pages/DashboardPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 
@@ -19,9 +20,13 @@ export function Pager() {
   const goTo = (index: number) => {
     target.current = index
     setActive(index)
+    // Smooth or instant is decided by CSS (`scroll-behavior`), which turns
+    // smoothness off under reduced motion.
     const el = scroller.current
-    el?.scrollTo?.({ left: index * el.clientWidth, behavior: 'smooth' })
+    el?.scrollTo?.({ left: index * el.clientWidth })
   }
+
+  const touch = useIdleReturn(active, () => goTo(0))
 
   const onScroll = () => {
     const el = scroller.current
@@ -35,7 +40,7 @@ export function Pager() {
   }
 
   return (
-    <div className="pager">
+    <div className="pager" onPointerDownCapture={touch} onTouchStartCapture={touch}>
       <div
         className="pages"
         ref={scroller}

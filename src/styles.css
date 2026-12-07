@@ -94,6 +94,7 @@ button:focus-visible {
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
+  scroll-behavior: smooth; /* off under reduced motion, see the end of this file */
 }
 
 .pages::-webkit-scrollbar {
