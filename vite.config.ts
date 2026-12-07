@@ -31,7 +31,11 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,woff2,svg}'],
+        // The throwaway Spotify check page (public/spotify-check.html) is not part of the app:
+        // keep it out of the precache and out of the SPA navigation fallback.
+        globIgnores: ['spotify-check.html'],
         navigateFallback: `${BASE}index.html`,
+        navigateFallbackDenylist: [/spotify-check\.html$/],
       },
     }),
   ],
