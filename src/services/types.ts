@@ -132,10 +132,12 @@ export interface Screen {
   /** Notified when the page goes off or on screen. */
   onVisibilityChange(listener: (visible: boolean) => void): Cancel
   /**
-   * Keep the screen awake while the page is visible (re-acquiring after it
-   * becomes visible again). Silently does nothing where unsupported.
+   * Ask the browser to keep the screen awake (Wake Lock). The browser drops
+   * the lock by itself when the page goes off screen, so the app asks again
+   * each time it becomes visible. Cancel releases it. Silently does nothing
+   * where Wake Lock is unsupported or refused.
    */
-  keepAwake(): Cancel
+  acquireWakeLock(): Cancel
 }
 
 // ------------------------------------------------------------- Services
