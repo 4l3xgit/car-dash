@@ -122,12 +122,13 @@ button:focus-visible {
     max(0.75rem, env(safe-area-inset-left));
 }
 
-/* The footer is one 56px row (the touch height) and nothing more: no padding or
-   margins, so it costs the pages as little height as possible. The hit areas
-   run to the screen edge; the dots sit above the home-indicator zone. */
+/* The footer is one 56px row (the touch height) and no margins, so it costs the
+   pages as little height as possible. It sits above the home-indicator zone
+   (safe-area-inset-bottom), so a tap on a dot or the gear never meets the swipe home. */
 .pager-foot {
   flex: none;
-  height: 3.5rem;
+  height: calc(3.5rem + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .dots {
@@ -1106,7 +1107,7 @@ button:disabled {
 }
 
 /* a narrow column (small phone): drop the weather icon beside the temperature so the rain warning fits */
-@container right (max-height: 26rem) and (max-width: 12.5rem) {
+@container right (max-height: 26rem) and (max-width: 14rem) {
   .wx-now .wx-icon {
     display: none;
   }
