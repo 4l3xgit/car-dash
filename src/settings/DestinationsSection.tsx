@@ -163,6 +163,7 @@ function AddPlace({ onSave }: { onSave: (place: Omit<Destination, 'id'>) => void
           Search
         </button>
       </form>
+      <p className="lbl attribution">© OpenStreetMap contributors</p>
 
       {state === 'searching' && <p className="lbl">Searching…</p>}
       {state === 'failed' && <p className="lbl">Search failed. Check your connection and try again.</p>}

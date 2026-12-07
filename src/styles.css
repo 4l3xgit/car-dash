@@ -843,6 +843,11 @@ button:disabled {
   gap: 8px;
 }
 
+.attribution {
+  margin: 0;
+  font-size: 14px;
+}
+
 .name-field {
   flex: 1;
   display: flex;

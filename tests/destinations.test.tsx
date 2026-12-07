@@ -44,6 +44,12 @@ describe('Destinations settings: adding a place', () => {
     expect(screen.getByRole('button', { name: lyon.label })).toBeInTheDocument()
   })
 
+  it('credits OpenStreetMap under the search, as the address data requires', async () => {
+    await openDestinations()
+
+    expect(screen.getByText('© OpenStreetMap contributors')).toBeInTheDocument()
+  })
+
   it('also searches when the driver presses Enter', async () => {
     const app = await openDestinations()
     await app.user.type(screen.getByRole('textbox', { name: 'Address' }), 'Paris{Enter}')
