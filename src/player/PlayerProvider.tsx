@@ -10,12 +10,17 @@ import { useSpotifyConnection } from './useSpotifyConnection'
 export type PlayerMode = 'chooser' | 'player'
 
 export interface PlayerValue {
-  /** 'player' when Spotify is connected and the last call worked, else the playlist chooser. */
+  /**
+   * 'player' once Spotify is connected and has answered, and it stays the player through network errors
+   * (tunnels, dead zones). Not connected, a failed sign-in or Premium needed give the playlist chooser.
+   */
   mode: PlayerMode
   /** What Spotify last reported; `playback` is null when nothing is playing. Null before the first answer. */
   sync: PlaybackSync | null
   /** Spotify refused a control because the account is not Premium. Cleared when the connection is dropped. */
   premiumRequired: boolean
+  /** The last call failed for lack of network: what is shown is the last thing Spotify said. */
+  offline: boolean
   togglePlay: () => void
   previous: () => void
   next: () => void
@@ -41,6 +46,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const [sync, setSync] = useState<{ playback: Playback | null; at: number } | null>(null)
   const [failed, setFailed] = useState(false)
+  const [offline, setOffline] = useState(false)
   const [premiumRequired, setPremiumRequired] = useState(false)
   const pollSoon = useRef<(ms: number) => void>(() => {})
 
@@ -49,12 +55,18 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (connected) return
     setSync(null)
     setFailed(false)
+    setOffline(false)
     setPremiumRequired(false)
   }, [connected])
 
   const fail = (kind: SpotifyErrorKind) => {
     if (kind === 'premium-required') setPremiumRequired(true)
+    else if (kind === 'network') setOffline(true)
     else setFailed(true)
+  }
+  const succeed = () => {
+    setFailed(false)
+    setOffline(false)
   }
 
   // Polling: at once when it starts (visible and connected), then every POLL_MS; none while hidden or blocked.
@@ -76,7 +88,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         const playback = await spotify.getPlayback()
         if (stopped) return
         setSync({ playback, at: clock.now() })
-        setFailed(false)
+        succeed()
       } catch (error) {
         if (!stopped) fail(kindOf(error))
       } finally {
@@ -101,13 +113,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [visible, connected, premiumRequired, clock, spotify])
 
   /** Run a control. No active device opens the selected playlist in Spotify instead. */
-  const control = async (send: () => Promise<void>, checkSoon: boolean) => {
+  const control = async (send: () => Promise<void>, checkSoon: boolean, undo?: () => void) => {
     try {
       await send()
-      setFailed(false)
+      succeed()
       if (checkSoon) pollSoon.current(POLL_SOON_MS)
     } catch (error) {
       const kind = kindOf(error)
+      undo?.()
       if (kind === 'no-active-device') {
         if (selected) open(selected)
         else opener.open(SPOTIFY_URL)
@@ -119,13 +132,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     mode: connected && !premiumRequired && !failed && sync !== null ? 'player' : 'chooser',
     sync: sync && sync.playback ? { playback: sync.playback, at: sync.at } : null,
     premiumRequired,
+    offline,
     togglePlay: () => {
       const playing = sync?.playback
       if (!playing) return
       // Flip the button at once and keep the bar where it is; the next poll confirms.
       const now = clock.now()
-      setSync({ playback: { ...playing, isPlaying: !playing.isPlaying, progressMs: progressAt({ playback: playing, at: sync.at }, now) }, at: now })
-      void control(() => (playing.isPlaying ? spotify.pause() : spotify.resume()), false)
+      const optimistic = { playback: { ...playing, isPlaying: !playing.isPlaying, progressMs: progressAt({ playback: playing, at: sync.at }, now) }, at: now }
+      setSync(optimistic)
+      // If the command fails, put things back (unless a poll has already said something newer).
+      const undo = () => setSync((current) => (current === optimistic ? sync : current))
+      void control(() => (playing.isPlaying ? spotify.pause() : spotify.resume()), false, undo)
     },
     previous: () => void control(() => spotify.previous(), true),
     next: () => void control(() => spotify.next(), true),
