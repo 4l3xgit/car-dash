@@ -497,6 +497,67 @@ html[data-theme='night'] #root {
   padding: 0 20px;
 }
 
+/* ---- Spotify: green accent on music buttons, generated playlist covers */
+.spot-button {
+  background: var(--spot);
+  color: #04170b;
+  font-weight: 600;
+}
+
+.cover {
+  display: block;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+}
+
+/* Player widget (playlist chooser) */
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.player-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.player-now .cover {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+}
+
+.player-name {
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-controls {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 8px;
+}
+
+.player-controls button {
+  font-size: 26px;
+}
+
+.player-empty {
+  margin: 0;
+  color: var(--mute);
+  font-size: 20px;
+}
+
 /* ---- Waze buttons (cyan accent) and the row under the gauge */
 
 .waze-button {
@@ -666,8 +727,86 @@ button:disabled {
   font-size: 20px;
 }
 
+.playlist-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.playlist-button {
+  width: 100%;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  text-align: left;
+  background: var(--tile);
+  box-shadow: inset 4px 0 var(--spot);
+}
+
+.playlist-button-name {
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-empty {
+  margin: 0;
+}
+
+/* ---- Playlists in settings */
+.playlists-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.playlist-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 200px;
+}
+
+.playlists-editor input[type='text'] {
+  min-height: 56px;
+  font: inherit;
+  font-size: 20px;
+  color: var(--ink);
+  background: var(--tile2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0 14px;
+}
+
+.add-playlist {
+  padding: 0 24px;
+  font-size: 20px;
+}
+
+.form-error {
+  margin: 0;
+  color: #ff8a80;
+  font-size: 18px;
+}
+
 .candidates,
-.saved-places {
+.saved-places,
+.playlist-rows {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -748,4 +887,24 @@ button:disabled {
   min-width: 240px;
   min-height: 72px;
   font-size: 26px;
+}
+
+.playlist-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.playlist-row input {
+  flex: 1;
+}
+
+.playlist-row button {
+  width: 56px;
+  font-size: 22px;
+}
+
+.playlist-row button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }

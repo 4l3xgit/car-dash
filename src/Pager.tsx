@@ -3,13 +3,13 @@ import { GearIcon } from './GearIcon'
 import { useSettings } from './settings/SettingsProvider'
 import { useIdleReturn } from './useIdleReturn'
 import { DashboardPage } from './pages/DashboardPage'
+import { MusicPage } from './pages/MusicPage'
 import { NavigatePage } from './pages/NavigatePage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
 
 const PAGES = [
   { name: 'Dashboard', render: () => <DashboardPage /> },
   { name: 'Navigate', render: () => <NavigatePage /> },
-  { name: 'Music', render: () => <PlaceholderPage title="Music" /> },
+  { name: 'Music', render: () => <MusicPage /> },
 ] as const
 
 /** Three pages in a horizontal snap scroller, with tappable dots. Always starts on page 1. */
