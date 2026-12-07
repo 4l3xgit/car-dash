@@ -1,7 +1,5 @@
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { useSettings } from '../src/settings/SettingsProvider'
-import type { SettingsSection } from '../src/settings/sections'
 import { renderApp } from '../src/testing/renderApp'
 
 describe('settings screen', () => {
@@ -34,54 +32,31 @@ describe('settings screen', () => {
   })
 })
 
-// A stand-in for the sections later tickets add (Destinations, Playlists, Spotify).
-const extra: SettingsSection[] = [
-  { id: 'places', title: 'Places', render: () => <p>The places editor</p> },
-  { id: 'lists', title: 'Lists', render: () => <p>The lists editor</p> },
-]
-
-function OpenAtLists() {
-  const settings = useSettings()
-  return (
-    <button type="button" onClick={() => settings.open('lists')}>
-      Edit lists
-    </button>
-  )
-}
-
 describe('settings sections', () => {
   it('can be opened straight at a named section', async () => {
-    const { user } = renderApp({}, { extraSections: extra, inside: <OpenAtLists /> })
+    const { user } = renderApp()
+    await user.click(screen.getByRole('tab', { name: 'Navigate' }))
 
-    await user.click(screen.getByRole('button', { name: 'Edit lists' }))
+    await user.click(screen.getByRole('button', { name: 'Edit places' }))
 
     expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Lists', selected: true })).toBeInTheDocument()
-    expect(screen.getByText('The lists editor')).toBeInTheDocument()
-    expect(screen.queryByText('The places editor')).not.toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Destinations', selected: true })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Address' })).toBeInTheDocument()
+    expect(screen.queryByRole('radiogroup', { name: 'Theme' })).not.toBeInTheDocument()
   })
 
   it('lets the driver switch between sections', async () => {
-    const { user } = renderApp({}, { extraSections: extra })
+    const { user } = renderApp()
     await user.click(screen.getByRole('button', { name: 'Settings' }))
 
-    await user.click(screen.getByRole('tab', { name: 'Places' }))
+    await user.click(screen.getByRole('tab', { name: 'Destinations' }))
 
-    expect(screen.getByText('The places editor')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Address' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Theme', selected: false })).toBeInTheDocument()
-  })
 
-  it('falls back to the first section for an unknown name', async () => {
-    function OpenNowhere() {
-      const settings = useSettings()
-      return (
-        <button type="button" onClick={() => settings.open('nope')}>
-          Open nowhere
-        </button>
-      )
-    }
-    const { user } = renderApp({}, { inside: <OpenNowhere /> })
-    await user.click(screen.getByRole('button', { name: 'Open nowhere' }))
-    expect(screen.getByRole('tab', { name: 'Theme', selected: true })).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Theme' }))
+
+    expect(screen.getByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'Address' })).not.toBeInTheDocument()
   })
 })

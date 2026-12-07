@@ -3,11 +3,12 @@ import { GearIcon } from './GearIcon'
 import { useSettings } from './settings/SettingsProvider'
 import { useIdleReturn } from './useIdleReturn'
 import { DashboardPage } from './pages/DashboardPage'
+import { NavigatePage } from './pages/NavigatePage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 
 const PAGES = [
   { name: 'Dashboard', render: () => <DashboardPage /> },
-  { name: 'Navigate', render: () => <PlaceholderPage title="Navigate" /> },
+  { name: 'Navigate', render: () => <NavigatePage /> },
   { name: 'Music', render: () => <PlaceholderPage title="Music" /> },
 ] as const
 
