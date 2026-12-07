@@ -93,6 +93,55 @@ describe('player widget (playlist chooser)', () => {
     expect(widget()).toHaveTextContent('Road trip')
   })
 
+  describe('after the playlists are edited in settings', () => {
+    async function editInSettings(app: ReturnType<typeof renderApp>, edit: () => Promise<void>) {
+      await app.user.click(screen.getByRole('button', { name: 'Settings' }))
+      await app.user.click(screen.getByRole('tab', { name: 'Playlists' }))
+      await edit()
+      await app.user.click(screen.getByRole('button', { name: 'Back' }))
+    }
+
+    it('falls back to the first playlist when the selected one is deleted', async () => {
+      const app = renderApp({ storage: withLists({ selectedPlaylistId: focus.id }) })
+      expect(widget()).toHaveTextContent('Focus')
+
+      await editInSettings(app, () => app.user.click(screen.getByRole('button', { name: 'Delete Focus' })))
+
+      expect(widget()).toHaveTextContent('Road trip')
+      // Next steps on from the fallback, not from the deleted playlist.
+      await app.user.click(next())
+      expect(widget()).toHaveTextContent('Jazz')
+    })
+
+    it('keeps the selection when a different playlist is deleted', async () => {
+      const app = renderApp({ storage: withLists({ selectedPlaylistId: jazz.id }) })
+
+      await editInSettings(app, () => app.user.click(screen.getByRole('button', { name: 'Delete Road trip' })))
+
+      expect(widget()).toHaveTextContent('Jazz')
+    })
+
+    it('keeps the selected playlist, not its position, when the playlists are reordered', async () => {
+      const app = renderApp({ storage: withLists({ selectedPlaylistId: focus.id }) })
+
+      await editInSettings(app, () => app.user.click(screen.getByRole('button', { name: 'Move Jazz up' })))
+
+      expect(app.services.storage.document().playlists.map((p) => p.name)).toEqual(['Road trip', 'Jazz', 'Focus'])
+      expect(widget()).toHaveTextContent('Focus')
+      // The order changed too: next from Focus now wraps to Road trip.
+      await app.user.click(next())
+      expect(widget()).toHaveTextContent('Road trip')
+    })
+
+    it('shows the empty state once every playlist is deleted', async () => {
+      const app = renderApp({ storage: new FakeStorage().seed({ playlists: [roadTrip] }) })
+
+      await editInSettings(app, () => app.user.click(screen.getByRole('button', { name: 'Delete Road trip' })))
+
+      expect(widget()).toHaveTextContent('Add a playlist in settings')
+    })
+  })
+
   describe('with no playlists', () => {
     it('says to add one in settings, and still opens Spotify', async () => {
       const { user, services } = renderApp()
