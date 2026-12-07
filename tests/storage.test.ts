@@ -42,6 +42,27 @@ describe('saved settings on start-up', () => {
     expect(screen.getByRole('group', { name: 'Trip time' })).toHaveTextContent('0 min')
   })
 
+  it('upgrades a version 1 save: its places still show and can be edited', async () => {
+    const v1 = {
+      version: 1,
+      theme: 'day',
+      destinations: [
+        { name: 'Home', icon: 'home', address: '12 Rue de Rivoli, Paris', lat: 48.8566, lng: 2.3522 },
+        { name: 'Work', icon: 'work', address: '1 Place Bellecour, Lyon', lat: 45.757, lng: 4.832 },
+      ],
+    }
+    const { services, user } = renderApp({ storage: storageWith(JSON.stringify(v1)) })
+
+    await user.click(screen.getByRole('tab', { name: 'Navigate' }))
+    expect(screen.getByRole('button', { name: /Home/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Work/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Edit places' }))
+    await user.click(screen.getByRole('button', { name: 'Delete Home' }))
+
+    expect(services.storage.document().destinations.map((d) => d.name)).toEqual(['Work'])
+  })
+
   it.each([
     ['corrupt JSON', '{nope'],
     ['not an object', '42'],

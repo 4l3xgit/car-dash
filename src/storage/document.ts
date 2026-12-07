@@ -9,11 +9,13 @@ import type { Forecast, Storage } from '../services/types'
  * never throws: it falls back to defaults. Documents from a newer app version
  * are also replaced by defaults (the old app can't understand them).
  */
-export const CURRENT_VERSION = 1
+export const CURRENT_VERSION = 2
 
 export type IconName = 'home' | 'work' | 'heart' | 'gym' | 'fuel' | 'pin'
 
 export interface Destination {
+  /** Stable identity ("d1", "d2"...), never reused while the place exists. */
+  id: string
   name: string
   icon: IconName
   address: string
@@ -60,7 +62,13 @@ export function defaultDocument(): SavedDocument {
 }
 
 /** Steps that upgrade a stored document from version N (the key) to N+1. */
-const MIGRATIONS: Record<number, (doc: Record<string, unknown>) => Record<string, unknown>> = {}
+const MIGRATIONS: Record<number, (doc: Record<string, unknown>) => Record<string, unknown>> = {
+  // 1 -> 2: saved places got an id.
+  1: (doc) =>
+    Array.isArray(doc.destinations)
+      ? { ...doc, destinations: doc.destinations.map((place, i) => ({ ...place, id: `d${i + 1}` })) }
+      : doc,
+}
 
 /** Parse and migrate a raw stored document. Never throws. */
 export function parseDocument(raw: string | null): SavedDocument {

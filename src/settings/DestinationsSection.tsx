@@ -1,8 +1,9 @@
 import { type FormEvent, useRef, useState } from 'react'
 import { PlaceIcon } from '../PlaceIcon'
 import { useServices } from '../ServicesContext'
-import { MAX_DESTINATIONS, PLACE_ICONS, moveItem, shortAddress } from '../destinations'
+import { MAX_DESTINATIONS, PLACE_ICONS, nextDestinationId, placeLabel } from '../destinations'
 import { throttledSearch } from '../geocoding'
+import { appendUnlessFull, moveItem } from '../lists'
 import type { GeocodeCandidate } from '../services/types'
 import type { Destination, IconName } from '../storage/document'
 import { useSavedDocument } from '../storage/useSavedDocument'
@@ -14,14 +15,17 @@ export function DestinationsSection() {
   const places = document.destinations
   const full = places.length >= MAX_DESTINATIONS
 
-  const change = (index: number, patch: Partial<Destination>) =>
+  const change = (id: string, patch: Partial<Destination>) =>
     update((current) => ({
-      destinations: current.destinations.map((d, i) => (i === index ? { ...d, ...patch } : d)),
+      destinations: current.destinations.map((d) => (d.id === id ? { ...d, ...patch } : d)),
     }))
-  const move = (from: number, to: number) =>
-    update((current) => ({ destinations: moveItem(current.destinations, from, to) }))
-  const remove = (index: number) =>
-    update((current) => ({ destinations: current.destinations.filter((_, i) => i !== index) }))
+  const move = (id: string, by: -1 | 1) =>
+    update((current) => {
+      const from = current.destinations.findIndex((d) => d.id === id)
+      return { destinations: moveItem(current.destinations, from, from + by) }
+    })
+  const remove = (id: string) =>
+    update((current) => ({ destinations: current.destinations.filter((d) => d.id !== id) }))
 
   return (
     <div className="destinations">
@@ -32,11 +36,13 @@ export function DestinationsSection() {
       ) : (
         <AddPlace
           onSave={(place) =>
-            update((current) =>
-              current.destinations.length >= MAX_DESTINATIONS
-                ? {}
-                : { destinations: [...current.destinations, place] },
-            )
+            update((current) => ({
+              destinations: appendUnlessFull(
+                current.destinations,
+                { ...place, id: nextDestinationId(current.destinations) },
+                MAX_DESTINATIONS,
+              ),
+            }))
           }
         />
       )}
@@ -44,28 +50,28 @@ export function DestinationsSection() {
       {places.length > 0 && (
         <ul className="saved-places" aria-label="Saved places">
           {places.map((place, i) => {
-            const label = place.name || shortAddress(place.address)
+            const label = placeLabel(place)
             return (
-              <li key={i} className="saved-place" aria-label={label}>
+              <li key={place.id} className="saved-place" aria-label={label}>
                 <div className="saved-place-head">
-                  <NameField label={`Name of ${label}`} value={place.name} onRename={(name) => change(i, { name })} />
-                  <button type="button" aria-label={`Move ${label} up`} disabled={i === 0} onClick={() => move(i, i - 1)}>
+                  <NameField label={`Name of ${label}`} value={place.name} onRename={(name) => change(place.id, { name })} />
+                  <button type="button" aria-label={`Move ${label} up`} disabled={i === 0} onClick={() => move(place.id, -1)}>
                     ↑
                   </button>
                   <button
                     type="button"
                     aria-label={`Move ${label} down`}
                     disabled={i === places.length - 1}
-                    onClick={() => move(i, i + 1)}
+                    onClick={() => move(place.id, 1)}
                   >
                     ↓
                   </button>
-                  <button type="button" className="delete-button" aria-label={`Delete ${label}`} onClick={() => remove(i)}>
+                  <button type="button" className="delete-button" aria-label={`Delete ${label}`} onClick={() => remove(place.id)}>
                     Delete
                   </button>
                 </div>
                 <div className="lbl saved-place-address">{place.address}</div>
-                <IconPicker label={`Icon of ${label}`} value={place.icon} onChange={(icon) => change(i, { icon })} />
+                <IconPicker label={`Icon of ${label}`} value={place.icon} onChange={(icon) => change(place.id, { icon })} />
               </li>
             )
           })}
@@ -97,7 +103,7 @@ function IconPicker({ label, value, onChange }: { label: string; value: IconName
 
 type SearchState = 'idle' | 'searching' | 'done' | 'failed'
 
-function AddPlace({ onSave }: { onSave: (place: Destination) => void }) {
+function AddPlace({ onSave }: { onSave: (place: Omit<Destination, 'id'>) => void }) {
   const { geocoder, clock } = useServices()
   const [query, setQuery] = useState('')
   const [state, setState] = useState<SearchState>('idle')

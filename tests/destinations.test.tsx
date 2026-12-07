@@ -9,6 +9,7 @@ const paris: GeocodeCandidate = { label: '12 Rue de Rivoli, Paris, Île-de-Franc
 const lyon: GeocodeCandidate = { label: '1 Place Bellecour, Lyon, France', lat: 45.757, lng: 4.832 }
 
 const place = (name: string, n: number): Destination => ({
+  id: `d${n}`,
   name,
   icon: 'pin',
   address: `${n} Main Street, Town`,
@@ -65,7 +66,7 @@ describe('Destinations settings: adding a place', () => {
     await app.user.click(screen.getByRole('button', { name: 'Save place' }))
 
     expect(app.services.storage.document().destinations).toEqual([
-      { name: 'Home', icon: 'heart', address: paris.label, lat: paris.lat, lng: paris.lng },
+      { id: expect.any(String), name: 'Home', icon: 'heart', address: paris.label, lat: paris.lat, lng: paris.lng },
     ])
     expect(within(screen.getByRole('list', { name: 'Saved places' })).getByDisplayValue('Home')).toBeInTheDocument()
     // The form is ready for another search.
