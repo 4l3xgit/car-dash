@@ -66,7 +66,11 @@
 (function () {
   'use strict';
   var SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing';
-  var REDIRECT = location.origin + location.pathname;
+  // Must match the URI registered in the Spotify dashboard byte for byte, in both the authorize
+  // and token requests. Pinned on the live host so an extensionless or odd URL can't change it.
+  var REDIRECT = location.hostname === '4l3xgit.github.io'
+    ? 'https://4l3xgit.github.io/car-dash/spotify-check.html'
+    : location.origin + location.pathname;
   var K = { client: 'sc_client_id', playlist: 'sc_playlist', tokens: 'sc_tokens', verifier: 'sc_verifier', state: 'sc_state' };
   var $ = function (id) { return document.getElementById(id); };
   var logEl = $('log');
@@ -139,6 +143,8 @@
       grant_type: 'authorization_code', code: p.get('code'), redirect_uri: REDIRECT,
       client_id: load(K.client), code_verifier: load(K.verifier)
     });
+    localStorage.removeItem(K.state);
+    localStorage.removeItem(K.verifier);
     if (r.ok) {
       storeTokens(r.body);
       log('[' + ts() + '] POST accounts.spotify.com/api/token -> ' + r.status + ' connected, scopes: ' + r.body.scope);

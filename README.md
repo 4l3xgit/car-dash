@@ -44,7 +44,7 @@ A throwaway page, `public/spotify-check.html`, tests whether a new Spotify Devel
    - `https://4l3xgit.github.io/car-dash/spotify-check.html`
    Tick "Web API". Copy the Client ID (public with PKCE; no secret is used).
 2. On the iPhone, open the Spotify app and start playing something, so there is an active device.
-3. Open <https://4l3xgit.github.io/car-dash/spotify-check.html> in Safari. If the app was installed before this page was deployed, open the app once with signal first so its service worker updates.
+3. Open <https://4l3xgit.github.io/car-dash/spotify-check.html> in Safari, with signal. If it shows the dashboard instead, an older service worker (from before this page existed) answered: wait a few seconds for it to update and reload itself, or reload the page.
 4. Paste the Client ID, tap Connect, approve. Paste a playlist link in the playlist field.
 5. Tap each button once: Get playback state, Get currently playing, Devices, Play playlist, Pause, Resume, Next, Previous.
 6. Tap Copy results and paste the text into issue #9 with the go or no-go decision.
