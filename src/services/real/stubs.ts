@@ -1,4 +1,4 @@
-import type { Geocoder, Opener, Spotify, Weather } from '../types'
+import type { Geocoder, Opener, Spotify } from '../types'
 
 /**
  * Placeholders for adapters that later tickets implement. Each is safe to
@@ -7,10 +7,6 @@ import type { Geocoder, Opener, Spotify, Weather } from '../types'
  */
 
 const notImplemented = (what: string) => Promise.reject(new Error(`${what}: not implemented yet`))
-
-export const stubWeather: Weather = {
-  forecast: () => notImplemented('Weather'),
-}
 
 export const stubGeocoder: Geocoder = {
   search: () => notImplemented('Geocoder'),
