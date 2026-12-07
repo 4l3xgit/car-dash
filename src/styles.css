@@ -1,0 +1,179 @@
+/*
+  VOICE   everyday tool, used at a glance while driving
+  COLOUR  true black ground, graphite tiles, white ink, one blue accent;
+          Waze cyan and Spotify green only on their own buttons
+  TYPE    Barlow Semi Condensed for figures, Barlow for labels
+  LAYOUT  landscape phone ~844x390: one screen, no scroll; portrait stacks
+*/
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  --tile: #141618;
+  --tile2: #1d2024;
+  --line: #2a2e33;
+  --ink: #f3f5f7;
+  --mute: #8d949c;
+  --acc: #4c9bff;
+  --waze: #33ccff;
+  --spot: #1ed760;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 16px/1.3 Barlow, system-ui, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+
+#root {
+  position: fixed;
+  inset: 0;
+}
+
+.num {
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.lbl {
+  color: var(--mute);
+  font-size: 18px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: var(--tile2);
+  border: 0;
+  border-radius: 18px;
+  min-height: 56px;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+.tile {
+  background: var(--tile);
+  border-radius: 22px;
+  padding: 14px 16px;
+}
+
+/* ---- pager */
+
+.pager {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pages {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.pages::-webkit-scrollbar {
+  display: none;
+}
+
+.page {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0
+    max(12px, env(safe-area-inset-left));
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Visually small dot, 56px-tall touch target. */
+.dot-button {
+  width: 56px;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.dot-button[aria-selected='true'] .dot {
+  background: var(--ink);
+}
+
+/* ---- pages */
+
+.dashboard {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: start;
+}
+
+.clock-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 320px;
+}
+
+.clock {
+  font-size: clamp(64px, 18vmin, 120px);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.placeholder {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.placeholder h1 {
+  margin: 0;
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  font-weight: 600;
+  font-size: 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

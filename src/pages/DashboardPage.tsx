@@ -1,0 +1,14 @@
+import { formatDate, formatTime } from '../format'
+import { useNow } from '../useNow'
+
+export function DashboardPage() {
+  const now = useNow()
+  return (
+    <div className="dashboard">
+      <section className="tile clock-tile">
+        <div className="lbl">{formatDate(now)}</div>
+        <div className="num clock">{formatTime(now)}</div>
+      </section>
+    </div>
+  )
+}

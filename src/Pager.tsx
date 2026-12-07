@@ -1,0 +1,70 @@
+import { useRef, useState } from 'react'
+import { DashboardPage } from './pages/DashboardPage'
+import { PlaceholderPage } from './pages/PlaceholderPage'
+
+const PAGES = [
+  { name: 'Dashboard', render: () => <DashboardPage /> },
+  { name: 'Navigate', render: () => <PlaceholderPage title="Navigate" /> },
+  { name: 'Music', render: () => <PlaceholderPage title="Music" /> },
+] as const
+
+/** Three pages in a horizontal snap scroller, with tappable dots. Always starts on page 1. */
+export function Pager() {
+  const scroller = useRef<HTMLDivElement>(null)
+  // While a tapped dot is scrolling the page into view, ignore the scroll
+  // events of the pages passed on the way, so the dot doesn't flicker.
+  const target = useRef<number | null>(null)
+  const [active, setActive] = useState(0)
+
+  const goTo = (index: number) => {
+    target.current = index
+    setActive(index)
+    const el = scroller.current
+    el?.scrollTo?.({ left: index * el.clientWidth, behavior: 'smooth' })
+  }
+
+  const onScroll = () => {
+    const el = scroller.current
+    if (!el || el.clientWidth === 0) return
+    const index = Math.round(el.scrollLeft / el.clientWidth)
+    if (target.current !== null) {
+      if (index !== target.current) return
+      target.current = null
+    }
+    setActive(index)
+  }
+
+  return (
+    <div className="pager">
+      <div
+        className="pages"
+        ref={scroller}
+        onScroll={onScroll}
+        onTouchStart={() => {
+          target.current = null
+        }}
+      >
+        {PAGES.map((page, i) => (
+          <section key={page.name} className="page" aria-label={page.name} aria-hidden={i !== active}>
+            {page.render()}
+          </section>
+        ))}
+      </div>
+      <div className="dots" role="tablist" aria-label="Pages">
+        {PAGES.map((page, i) => (
+          <button
+            key={page.name}
+            type="button"
+            role="tab"
+            className="dot-button"
+            aria-label={page.name}
+            aria-selected={i === active}
+            onClick={() => goTo(i)}
+          >
+            <span className="dot" />
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
