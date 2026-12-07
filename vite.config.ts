@@ -35,7 +35,7 @@ export default defineConfig({
         // keep it out of the precache and out of the SPA navigation fallback.
         globIgnores: ['spotify-check.html'],
         navigateFallback: `${BASE}index.html`,
-        navigateFallbackDenylist: [/spotify-check\.html$/],
+        navigateFallbackDenylist: [/\/spotify-check\.html(\?|$)/],
       },
     }),
   ],
