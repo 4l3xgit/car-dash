@@ -1,4 +1,4 @@
-import type { Geocoder, Location, Opener, Screen, Spotify, Weather } from '../types'
+import type { Geocoder, Location, Opener, Spotify, Weather } from '../types'
 
 /**
  * Placeholders for adapters that later tickets implement. Each is safe to
@@ -35,10 +35,4 @@ export const stubSpotify: Spotify = {
 
 export const stubOpener: Opener = {
   open: () => {},
-}
-
-export const stubScreen: Screen = {
-  isVisible: () => true,
-  onVisibilityChange: () => () => {},
-  keepAwake: () => () => {},
 }
