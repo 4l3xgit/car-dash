@@ -10,7 +10,7 @@ const SWEEP = 0.75
 
 /** Round 0-180 km/h gauge with the speed large in the middle and the compass heading beside it. */
 export function SpeedGauge() {
-  const { fix, denied, lastHeading } = useLocationState()
+  const { fix, denied, lastHeading, asked, allow } = useLocationState()
   const kmh = toKmh(fix?.speed ?? null)
   const fill = gaugeFill(kmh)
   const heading = denied ? null : toCompass(lastHeading)
@@ -39,6 +39,14 @@ export function SpeedGauge() {
         <div className="heading" role="group" aria-label="Heading">
           <span className="num heading-point">{heading ?? '--'}</span>
         </div>
+        {!asked && (
+          <div className="location-ask">
+            <p>Speed, heading and weather use your location</p>
+            <button type="button" className="allow-location" onClick={allow}>
+              Allow location
+            </button>
+          </div>
+        )}
       </div>
       {denied && <p className="note">Location is off, so speed and heading are not available.</p>}
     </div>

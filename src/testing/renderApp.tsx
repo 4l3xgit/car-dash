@@ -1,7 +1,7 @@
 import { type RenderResult, render } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { App, type AppProps } from '../App'
-import { type FakeServices, createFakeServices } from './fakes'
+import { FakeStorage, type FakeServices, createFakeServices } from './fakes'
 
 export interface RenderedApp extends RenderResult {
   /** The fakes the app was rendered with: drive them, assert on them. */
@@ -20,7 +20,8 @@ export function renderApp(
   overrides: Partial<FakeServices> = {},
   options: Omit<AppProps, 'services'> = {},
 ): RenderedApp {
-  const services = createFakeServices(overrides)
+  // Tests are not about the first-launch location explanation, so by default it was already answered.
+  const services = createFakeServices({ storage: new FakeStorage().seed(), ...overrides })
   const user = userEvent.setup()
   const result = render(<App services={services} {...options} />)
   return { ...result, services, user }

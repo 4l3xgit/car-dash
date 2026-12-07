@@ -114,7 +114,7 @@ describe('trip timer', () => {
 
   it('keeps a running trip across a reload', () => {
     const clock = new FakeClock()
-    const storage = new FakeStorage()
+    const storage = new FakeStorage().seed()
     const first = renderApp({ clock, storage })
     first.services.location.emitFix({ speed: 10 })
     clock.advance(25 * MIN)

@@ -39,6 +39,8 @@ export interface SavedDocument {
   trip: TripState
   lastWeather: { fetchedAt: number; forecast: Forecast } | null
   lastPosition: { lat: number; lng: number } | null
+  /** The app has shown its location explanation and the driver tapped Allow, so later starts watch at once. */
+  locationAsked: boolean
   spotifyTokens: { accessToken: string; refreshToken: string; expiresAt: number } | null
 }
 
@@ -52,6 +54,7 @@ export function defaultDocument(): SavedDocument {
     trip: { state: 'waiting' },
     lastWeather: null,
     lastPosition: null,
+    locationAsked: false,
     spotifyTokens: null,
   }
 }
