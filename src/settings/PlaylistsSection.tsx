@@ -3,6 +3,7 @@ import { MAX_PLAYLISTS, parsePlaylistLink } from '../playlists'
 import { PlaylistCover } from '../PlaylistCover'
 import type { SavedPlaylist } from '../storage/document'
 import { useSavedDocument } from '../storage/useSavedDocument'
+import { NameField } from './NameField'
 
 export function PlaylistsSection() {
   const { document, update } = useSavedDocument()
@@ -86,12 +87,7 @@ export function PlaylistsSection() {
           {playlists.map((p, i) => (
             <li key={p.id} className="playlist-row">
               <PlaylistCover id={p.id} />
-              <input
-                type="text"
-                aria-label={`Name of playlist ${i + 1}`}
-                value={p.name}
-                onChange={(e) => rename(p.id, e.target.value)}
-              />
+              <NameField label={`Name of playlist ${i + 1}`} value={p.name} onRename={(name) => rename(p.id, name)} />
               <button
                 type="button"
                 aria-label={`Move ${p.name} up`}

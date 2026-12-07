@@ -156,6 +156,31 @@ describe('Destinations settings: managing places', () => {
     expect(services.storage.document().destinations.map((d) => d.name)).toEqual(['Home', 'Office', 'Gym'])
   })
 
+  it('does not save an empty name: it keeps the old one, says so, and puts it back when the driver leaves the field', async () => {
+    const storage = new FakeStorage().seed({ destinations: three })
+    const { user, services } = await openDestinations({ storage })
+
+    const field = screen.getByRole('textbox', { name: 'Name of Work' })
+    await user.clear(field)
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/name/i)
+    expect(services.storage.document().destinations.map((d) => d.name)).toEqual(['Home', 'Work', 'Gym'])
+
+    await user.tab()
+    expect(screen.getByRole('textbox', { name: 'Name of Work' })).toHaveValue('Work')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('does not save a name of only spaces', async () => {
+    const { user, services } = await openDestinations({ storage: new FakeStorage().seed({ destinations: three }) })
+
+    const field = screen.getByRole('textbox', { name: 'Name of Work' })
+    await user.clear(field)
+    await user.type(field, '   ')
+
+    expect(services.storage.document().destinations.map((d) => d.name)).toEqual(['Home', 'Work', 'Gym'])
+  })
+
   it('changes the icon of a place', async () => {
     const { user, services } = await openDestinations({ storage: new FakeStorage().seed({ destinations: three }) })
 

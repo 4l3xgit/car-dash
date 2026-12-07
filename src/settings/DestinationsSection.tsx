@@ -6,6 +6,7 @@ import { throttledSearch } from '../geocoding'
 import type { GeocodeCandidate } from '../services/types'
 import type { Destination, IconName } from '../storage/document'
 import { useSavedDocument } from '../storage/useSavedDocument'
+import { NameField } from './NameField'
 
 /** Settings > Destinations: add a place by address search, then rename, re-icon, reorder and delete. */
 export function DestinationsSection() {
@@ -47,13 +48,7 @@ export function DestinationsSection() {
             return (
               <li key={i} className="saved-place" aria-label={label}>
                 <div className="saved-place-head">
-                  <input
-                    type="text"
-                    className="text-input"
-                    aria-label={`Name of ${label}`}
-                    value={place.name}
-                    onChange={(e) => change(i, { name: e.target.value })}
-                  />
+                  <NameField label={`Name of ${label}`} value={place.name} onRename={(name) => change(i, { name })} />
                   <button type="button" aria-label={`Move ${label} up`} disabled={i === 0} onClick={() => move(i, i - 1)}>
                     ↑
                   </button>
