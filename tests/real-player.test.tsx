@@ -62,6 +62,20 @@ describe('real player', () => {
     expect(screen.getByRole('button', { name: 'Next playlist' })).toBeInTheDocument()
   })
 
+  it('stays a playlist chooser when the first poll has no network, then shows the player once a poll works', async () => {
+    const spotify = new FakeSpotify('connected')
+    spotify.setPlayback(song)
+    spotify.failNext('network')
+    const { services } = renderApp({ storage: storage(), spotify })
+    await services.clock.advanceAsync(0)
+
+    expect(screen.getByRole('button', { name: 'Next playlist' })).toBeInTheDocument()
+
+    await services.clock.advanceAsync(5000)
+    expect(widget()).toHaveTextContent('Blue in Green')
+    expect(widget()).not.toHaveTextContent('Offline')
+  })
+
   describe('progress bar', () => {
     it('shows how far into the track it is', async () => {
       await playing()
